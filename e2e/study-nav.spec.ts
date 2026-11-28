@@ -211,6 +211,22 @@ test.describe("from the final review", () => {
     expect(rail.map((l) => l?.replace(/^\d+ · /, ""))).toEqual(labels)
   })
 
+  test("the rail names the current chapter only where the margin holds it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/work/white-label-rfp")
+    await page.locator("#the-call").scrollIntoViewIfNeeded()
+    const current = page.locator('[data-study-tracker] [aria-current="location"]')
+    await expect(current).toHaveCount(1)
+    // At 1440 the gutter holds the ticks, not a name: it would sit on the
+    // chapter's own label.
+    await expect(current.locator(".ledger-label")).toBeHidden()
+    const tick = (await current.boundingBox())!
+    const sheet = (await page.locator("#the-call .ledger").first().boundingBox())!
+    expect(tick.x + tick.width).toBeLessThanOrEqual(sheet.x)
+    await page.setViewportSize({ width: 2100, height: 1000 })
+    await expect(current.locator(".ledger-label")).toBeVisible()
+  })
+
   test("a rail tick names its chapter when it has keyboard focus", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto("/work/white-label-rfp")
