@@ -104,11 +104,15 @@ export function StudyTracker() {
                       on ? "w-7 opacity-100" : "w-4 opacity-30 group-hover:opacity-70",
                     )}
                   />
-                  {/* Named when current, and when a keyboard reaches it. */}
+                  {/* The ticks fit in the page's gutter; a name doesn't, and
+                      would sit on the chapter's own label and its text. So
+                      it shows when current only where the margin holds it,
+                      and otherwise on hover or when a keyboard reaches it,
+                      on paper so it reads over the page. */}
                   <span
                     className={clsx(
-                      "ledger-label whitespace-nowrap text-foreground",
-                      on ? "inline" : "hidden group-focus-visible:inline",
+                      "ledger-label whitespace-nowrap bg-background px-1 text-foreground group-hover:inline group-focus-visible:inline",
+                      on ? "hidden min-[2000px]:inline" : "hidden",
                     )}
                   >
                     {ref(i)} · {c.label}
