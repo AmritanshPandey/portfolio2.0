@@ -252,13 +252,11 @@ export function FancyCursor() {
       {/* Dot — zero lag */}
       <div
         ref={dotRef}
-        aria-hidden className="pointer-events-none fixed top-0 left-0 z-[1001]"
+        aria-hidden className="cursor-blend cursor-dot pointer-events-none fixed top-0 left-0 z-[1001]"
         style={{
           width:        DOT_SIZE,
           height:       DOT_SIZE,
           borderRadius: 0,
-          background:   "white",
-          mixBlendMode: "difference",
           willChange:   "transform",
           transform:    "translate3d(-400px,-400px,0)",
           transition:   "opacity 0.12s ease",
@@ -270,19 +268,18 @@ export function FancyCursor() {
         ref={ibeamRef}
         width={IBEAM_W}
         height={IBEAM_H}
-        aria-hidden className="pointer-events-none fixed top-0 left-0 z-[1001]"
+        aria-hidden className="cursor-blend cursor-ibeam pointer-events-none fixed top-0 left-0 z-[1001]"
         style={{
-          mixBlendMode: "difference",
           willChange:   "transform",
           transform:    "translate3d(-400px,-400px,0)",
           opacity:      0,
           transition:   "opacity 0.12s ease",
         }}
       >
-        <line x1={IBEAM_W / 2} y1="2.5" x2={IBEAM_W / 2} y2={IBEAM_H - 2.5} stroke="white" strokeWidth="1.5" />
+        <line x1={IBEAM_W / 2} y1="2.5" x2={IBEAM_W / 2} y2={IBEAM_H - 2.5} stroke="currentColor" strokeWidth="1.5" />
         <path
           d={`M${IBEAM_W / 2 - 3.5} 2.5 Q${IBEAM_W / 2} 2.5 ${IBEAM_W / 2 + 3.5} 2.5 M${IBEAM_W / 2 - 3.5} ${IBEAM_H - 2.5} Q${IBEAM_W / 2} ${IBEAM_H - 2.5} ${IBEAM_W / 2 + 3.5} ${IBEAM_H - 2.5}`}
-          stroke="white"
+          stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           fill="none"

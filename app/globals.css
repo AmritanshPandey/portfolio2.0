@@ -1009,6 +1009,29 @@
 }
 
 /* ─────────────────────────
+   CURSOR
+   The dot and I-beam invert what is under them (difference), so they read
+   on paper, ink, photos and canvases alike. Safari composites a blended
+   layer with everything beneath it on every move, the hero's WebGL and
+   frosted glass included, so there they are ink with a paper rim instead:
+   the same contrast on any ground, without blending.
+───────────────────────── */
+.cursor-blend { mix-blend-mode: difference; }
+.cursor-dot { background: white; }
+.cursor-ibeam { color: white; }
+@supports (font: -apple-system-body) {
+  .cursor-blend { mix-blend-mode: normal; }
+  .cursor-dot {
+    background: var(--foreground);
+    box-shadow: 0 0 0 1px var(--background);
+  }
+  .cursor-ibeam {
+    color: var(--foreground);
+    filter: drop-shadow(0 0 0.75px var(--background));
+  }
+}
+
+/* ─────────────────────────
    WORK INDEX
    Editorial project list: hovering one row lets the others recede.
    Pointer-fine only, so touch devices never see dimmed rows.
@@ -1368,6 +1391,32 @@
       background-color: var(--background);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+  }
+  /* Safari (WebKit; `-apple-system-body` is its own font keyword, so the gate
+     holds in no other engine). It redraws a backdrop each time what is under
+     it changes, and the hero's dots and the Approach field change every
+     frame, so each extra pass in the chain costs a full pass per frame. Keep
+     the blur, the part you see; drop the colour passes, and let a little more
+     paper carry the tint instead. */
+  @supports (font: -apple-system-body) {
+    .glass,
+    .btn-line {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      background-color: color-mix(in oklab, var(--background) 80%, transparent);
+    }
+    .glass-plate {
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      background-color: color-mix(in oklab, var(--background) 60%, transparent);
+    }
+    /* Over a field redrawn 30 times a second, a 3px blur barely shows and
+       still costs a pass per frame: paper alone does the job. */
+    .glass-plate.approach-glass {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: color-mix(in oklab, var(--background) 64%, transparent);
     }
   }
   .btn-line:hover { background: var(--foreground); color: var(--background); }
