@@ -3,7 +3,7 @@
 Personal portfolio. Goal: convert hiring managers, founders and design peers into conversations about senior product roles. Read `PRODUCT.md` (audience, brand, anti-references) and `DESIGN.md` (tokens, type scale, component rules) before UI work.
 
 ## Stack
-Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Framer Motion (case studies only; not on the home page), next-themes (light paper default), shadcn/radix, Recharts. Visual system: "Ledger" (see DESIGN.md). Static site, no backend/DB. Analytics only when `VERCEL === "1"`.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Framer Motion (case studies, plus the home page's Selected work deck only, loaded through `lazyClient`), next-themes (light paper default), shadcn/radix, Recharts. Visual system: "Ledger" (see DESIGN.md). Static site, no backend/DB. Analytics only when `VERCEL === "1"`.
 
 ## Redesign
 The current plan is `docs/redesign/REDESIGN.md`, with owner answers in `docs/redesign/DECISIONS.md`. Run a phase with `/redesign <n>`. `npm run check:ledger` reports Ledger drift; `npm run snap` takes before/after screenshots.

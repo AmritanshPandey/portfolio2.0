@@ -1,7 +1,7 @@
 import { CsHeroShell } from "@/components/case-study/cs-hero-shell"
 import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 import { StudyChapter, StudyFigure } from "@/components/study/study-chapter"
 import {
   StudyBars,
@@ -40,7 +40,7 @@ export default function Page() {
           adoption: "Mastercard-wide",
         }}
         readTime="3 min read"
-        aside={<WorkSpecimen slug="email-builder" />}
+        aside={<WorkFrame slug="email-builder" />}
       >
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <CsProvenance kind="shipped" label="In production, Mastercard-wide" />

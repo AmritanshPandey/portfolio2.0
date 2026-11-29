@@ -3,7 +3,7 @@ import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { DemoPoster } from "@/components/case-study/demo-poster"
 import { DeviceScene } from "@/components/case-study/device-scene"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 
@@ -304,7 +304,7 @@ export default function Page() {
           platform: "React · Figma · Claude AI",
         }}
         readTime="4 min read"
-        aside={<WorkSpecimen slug="agent-commerce" />}
+        aside={<WorkFrame slug="agent-commerce" />}
         transitionName="case-agent-commerce"
       >
         <CsProvenance kind="internal" label="Used inside Mastercard · demo white-labelled" />

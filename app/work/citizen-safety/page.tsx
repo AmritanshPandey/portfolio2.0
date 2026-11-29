@@ -2,7 +2,7 @@ import { CsHeroShell } from "@/components/case-study/cs-hero-shell"
 import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { AddLater } from "@/components/shared/add-later"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 import {
@@ -43,7 +43,7 @@ export default function Page() {
           platform: "iOS + Android",
         }}
         readTime="3 min read"
-        aside={<WorkSpecimen slug="citizen-safety" />}
+        aside={<WorkFrame slug="citizen-safety" />}
       >
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <CsProvenance kind="shipped" label="Shipped to real users, 2020–2021" />

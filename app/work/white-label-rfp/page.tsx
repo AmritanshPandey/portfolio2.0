@@ -2,7 +2,7 @@ import { CsHeroShell } from "@/components/case-study/cs-hero-shell"
 import { CsBrandSkinCompare, type BrandSkin } from "@/components/case-study/cs-brand-skin-compare"
 import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 import { StudyChapter, StudyFigure } from "@/components/study/study-chapter"
 import {
   StudyBars,
@@ -50,7 +50,7 @@ export default function Page() {
           scope: "White-label RFP System",
         }}
         readTime="3 min read"
-        aside={<WorkSpecimen slug="white-label-rfp" />}
+        aside={<WorkFrame slug="white-label-rfp" />}
       >
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <CsProvenance kind="shipped" label="In production, live RFP cycles" />
