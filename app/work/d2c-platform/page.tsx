@@ -3,7 +3,7 @@ import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { DeviceScene } from "@/components/case-study/device-scene"
 import { AddLater } from "@/components/shared/add-later"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
 import {
   StudyBars,
@@ -99,7 +99,7 @@ export default function Page() {
           scope: "PDP · Cart · Checkout",
         }}
         readTime="3 min read"
-        aside={<WorkSpecimen slug="d2c-platform" />}
+        aside={<WorkFrame slug="d2c-platform" />}
       >
         <CsProvenance kind="shipped" label="Shipped to production, 2022" />
       </CsHeroShell>

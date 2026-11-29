@@ -7,7 +7,7 @@ import { studies } from "@/lib/data/studies"
 import { workItems } from "@/lib/data/work"
 import { nextStudy } from "@/lib/study-index"
 import { EMAIL, EMAIL_HREF } from "@/lib/contact"
-import { WorkSpecimen } from "@/components/sections/work/work-specimens"
+import { WorkFrame } from "@/components/sections/work/work-frame"
 
 /**
  * The end of a study: the next one, its title at hero size with its
@@ -40,7 +40,7 @@ export function StudyNext() {
           {next.kind === "work" && (
             <div className="md:col-span-5">
               <ViewTransition name={`case-${next.slug}`} share="case-morph">
-                <WorkSpecimen slug={next.slug} />
+                <WorkFrame slug={next.slug} />
               </ViewTransition>
             </div>
           )}

@@ -102,9 +102,19 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   study's key decision (`CsSection variant="ink"`). On the night theme it
   lifts to a raised sheet. Anything drawn inside reads its tokens from where
   it sits.
-- Work, Explorations and Insights share one grammar: ruled line items, a
-  specimen on the left where there is one, entries on the right, and the other
-  rows receding on hover (`.work-index` / `.work-row`). Specimen frames take
+- Selected work is a deck (`work-gallery.tsx`): one card per study, pinned
+  under the nav a little lower than the last, so the next slides up over it
+  and the edges beneath show. The stacking is CSS (sticky, md and up); on a
+  desktop pointer in live mode the covered card eases back to 0.92 and dims,
+  each picture settles from slightly drawn in, and an unseen card's words
+  rise in (`work-deck-motion.tsx`, Framer, transform and opacity only).
+  Phones read the cards as a column. A card's picture is `WorkFrame`, the
+  same frame as the study's hero and the "next" link: a study's `media` in
+  `lib/data/work.ts` (a muted loop with a poster, or an image, under
+  `public/work/<slug>/`), or until then a placeholder with its reference.
+- Explorations and Insights share one grammar: ruled line items, a specimen
+  on the left where there is one, entries on the right, and the other rows
+  receding on hover (`.work-index` / `.work-row`). Specimen frames take
   Ledger's 4px corner; the mockups inside keep their own.
 - **Show the working** (`WorkingScope`): a switch in a bar that stays in reach
   over the work list opens a note under each row: Pressure, My call, Cost, in
@@ -161,7 +171,8 @@ also moves on phones and iPads
 frame, and plugging back in lets it move again.
 
 Elsewhere motion is a response, not a performance: a gliding nav underline,
-row hover that dims siblings and runs a specimen's mechanism, a 420ms
+row hover that dims siblings and runs a specimen's mechanism, the work
+deck easing back as you read down it, a 420ms
 cross-dissolve between routes (View Transitions). Apart from these ambient
 layers, nothing loops for attention. Ink rules are strings: on a desktop pointer, sweeping
 across one catches it, bends it toward the pointer (18px at most), and it

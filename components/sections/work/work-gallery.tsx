@@ -1,99 +1,99 @@
 import Link from "next/link"
 import { ViewTransition } from "react"
-import clsx from "clsx"
 import { IconArrowUpRight } from "@tabler/icons-react"
 import type { WorkItem } from "@/lib/types/content"
-import { WorkSpecimen } from "./work-specimens"
-import { ElasticFrame } from "./elastic-frame"
+import { WorkFrame } from "./work-frame"
+import { WorkDeckLive } from "./work-deck-live"
 
 function slugOf(href: string) {
   return href.split("/").filter(Boolean).pop() ?? ""
 }
 
-// One frame shape for every study: the specimens' own 16:10, so a frame with
-// no media yet is filled edge to edge, and media is cropped to match.
-const RATIO = 16 / 10
-
 /**
- * Selected work: the first study leads, large, with its caption beside it;
- * the rest follow in a two-up grid, read left to right, top to bottom. Every
- * frame is the same shape and every caption reads the same way (reference
- * and role, the title, the outcome), so the eye always knows where to go
- * next.
+ * Selected work, as a deck: each study is a card that pins below the nav
+ * while the next slides up over it, a little lower each time, so the edges
+ * of the ones beneath show like a dealt hand. The stacking is CSS (sticky),
+ * so it holds with no script, under reduced motion and on a still device;
+ * on desktop the card being covered also eases back and dims
+ * (work-deck-motion.tsx). Phones read the cards as a plain column.
  *
- * A frame with media becomes an elastic sheet on desktop (ElasticFrame); a
- * frame without shows the study's drawn specimen. Frame and caption are one
- * link, and the frame keeps the shared view-transition name, so opening a
- * study grows it into the study's hero.
+ * Each card is one link: the reference and role, the title, the outcome,
+ * then the study's picture (WorkFrame), which keeps the shared
+ * view-transition name so opening a study grows it into the study's hero.
  */
 export function WorkGallery({ items }: { items: WorkItem[] }) {
   return (
-    <div className="work-index work-gallery ledger-grid gap-y-14 md:gap-y-20">
+    <div data-work-deck className="work-deck relative">
       {items.map((item, i) => {
-        const lead = i === 0
         const slug = slugOf(item.href)
         const ref = String(i + 1).padStart(2, "0")
 
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            data-settle
-            data-cursor-card
-            data-cursor-label="Open"
-            style={{ ["--i" as string]: i }}
-            className={clsx(
-              "work-row work-frame group min-w-0",
-              lead
-                ? "col-span-12 grid grid-cols-1 gap-y-6 md:grid-cols-12 md:gap-x-[var(--col-gap)]"
-                : "col-span-12 flex flex-col gap-y-6 md:col-span-6",
-            )}
-          >
-            <div className={lead ? "md:col-span-8" : undefined}>
-              <ViewTransition name={`case-${slug}`} share="case-morph">
-                <figure className="m-0">
-                  <ElasticFrame media={item.media} ratio={RATIO}>
-                    <WorkSpecimen slug={slug} />
-                  </ElasticFrame>
-                </figure>
-              </ViewTransition>
-            </div>
-
-            <div
-              className={clsx(
-                "relative z-[3] min-w-0",
-                lead && "md:col-span-4 md:self-end md:pb-1",
-              )}
+          <div key={item.href} className="contents">
+            {/* Where this card sits before it pins: the motion layer reads it,
+                since a pinned card's own box has moved. */}
+            <div aria-hidden data-deck-mark className={i === 0 ? "h-0" : "h-0 mt-10 md:mt-[18svh]"} />
+            <article
+              data-deck-card
+              style={{ top: `calc(var(--nav-h) + 1.5rem + ${i} * 1.25rem)` }}
+              className="md:sticky"
             >
-              <p className="ledger-label flex items-baseline gap-3">
-                <span className="text-foreground transition-colors duration-300 group-hover:text-accent">{ref}</span>
-                <span className="truncate">{item.byline ?? item.role}</span>
-              </p>
-              <h3
-                className={clsx(
-                  "mt-3 flex items-start justify-between gap-4 font-[720] tracking-[-0.025em] text-foreground [font-variation-settings:'wdth'_104]",
-                  lead
-                    ? "text-[clamp(1.625rem,2.6vw,2.5rem)] leading-[1.04]"
-                    : "text-[clamp(1.375rem,1.9vw,1.875rem)] leading-[1.08]",
-                )}
-              >
-                <span className="max-w-[24ch] text-balance">{item.title}</span>
-                <IconArrowUpRight
-                  size={lead ? 24 : 20}
-                  stroke={1.75}
-                  aria-hidden
-                  className="mt-[0.15em] shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:translate-x-1"
-                />
-              </h3>
-              {item.metric && (
-                <p className="mt-3 max-w-[52ch] text-[15px] leading-[1.5] text-muted-foreground text-pretty tabular-nums md:text-base">
-                  {item.metric}
-                </p>
-              )}
-            </div>
-          </Link>
+              <div data-deck-scale className="origin-top">
+                <Link
+                  href={item.href}
+                  data-settle
+                  data-cursor-card
+                  data-cursor-label="View case"
+                  style={{ ["--i" as string]: 0 }}
+                  className="work-row work-card group relative block overflow-hidden rounded-[4px] bg-card ring-1 ring-foreground/[0.08]"
+                >
+                  <div className="grid grid-cols-1 gap-y-6 p-4 sm:p-6 md:grid-cols-12 md:gap-x-[var(--col-gap)] md:p-8">
+                    <div data-deck-text className="flex min-w-0 flex-col md:col-span-4 md:justify-between md:py-1">
+                      <div>
+                        <p className="ledger-label flex items-baseline gap-3">
+                          <span className="text-foreground transition-colors duration-300 group-hover:text-accent">{ref}</span>
+                          <span className="truncate">{item.byline ?? item.role}</span>
+                        </p>
+                        <h3 className="mt-4 max-w-[18ch] text-balance font-[720] text-[clamp(1.75rem,2.9vw,2.75rem)] leading-[1.02] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_104]">
+                          {item.title}
+                        </h3>
+                        {item.metric && (
+                          <p className="mt-4 max-w-[40ch] text-pretty text-[15px] leading-[1.55] text-muted-foreground tabular-nums md:text-base">
+                            {item.metric}
+                          </p>
+                        )}
+                      </div>
+                      <p className="ledger-label mt-6 flex items-center gap-2 text-foreground md:mt-0">
+                        Read the case
+                        <IconArrowUpRight
+                          size={16}
+                          stroke={1.75}
+                          aria-hidden
+                          className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                      </p>
+                    </div>
+
+                    <div data-deck-media className="min-w-0 md:col-span-8">
+                      {/* Never taller than the screen leaves under the pinned stack. */}
+                      <div className="md:ml-auto md:max-w-[calc((100svh-var(--nav-h)-12rem)*1.6)]">
+                        <ViewTransition name={`case-${slug}`} share="case-morph">
+                          <figure className="m-0">
+                            <WorkFrame slug={slug} />
+                          </figure>
+                        </ViewTransition>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Darkens a card as the next one covers it. */}
+                  <div aria-hidden data-deck-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+                </Link>
+              </div>
+            </article>
+          </div>
         )
       })}
+      <WorkDeckLive />
     </div>
   )
 }
