@@ -105,7 +105,10 @@ for (const { out, from, drop, screens } of MODELS) {
     weld(),
     // Keep every texture coordinate: the page puts its own pictures on the displays.
     prune({ keepLeaves: true, keepAttributes: true, keepSolidTextures: true }),
-    textureCompress({ ...webp, slots: /^(?!normalTexture)/, quality: 88 }),
+    // Occlusion is soft shading, so 512 holds it; larger maps only cost upload
+    // time, which Safari pays on the main thread (scripts/shrink-occlusion.mjs).
+    textureCompress({ ...webp, slots: /^occlusionTexture/, quality: 88, resize: [512, 512] }),
+    textureCompress({ ...webp, slots: /^(?!normalTexture|occlusionTexture)/, quality: 88 }),
     textureCompress({ ...webp, slots: /^normalTexture/, lossless: true }),
     reorder({ encoder: MeshoptEncoder, target: "size" }),
     quantize({ quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 }),
