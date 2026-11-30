@@ -75,6 +75,42 @@ test.describe("on a desktop pointer", () => {
   })
 })
 
+// Every study, staged the same way: an opening plus pinned chapters, the
+// same chapter ids, and each scene readable at rest.
+const STUDIES: [string, string[], number][] = [
+  ["/work/white-label-rfp", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
+  ["/work/agent-commerce", ["problem", "silent-guardian", "impact", "reflection"], 5],
+  ["/work/d2c-platform", ["problem", "the-call", "impact", "reflection"], 5],
+  ["/work/citizen-safety", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
+  ["/work/email-builder", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
+]
+
+for (const [path, scenes, count] of STUDIES) {
+  test(`${path}: an opening and its chapters play as pinned scenes`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(path)
+    const stages = page.locator("[data-cinema] > .cinema-stage")
+    await expect(stages).toHaveCount(count)
+    for (const id of scenes) await expect(page.locator(`section#${id}[data-chapter] [data-cinema]`)).toHaveCount(1)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+
+  test(`${path}: on a phone every scene's title is in the flow, unpinned`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    for (const id of scenes) {
+      const title = page.locator(`#${id} h2`).first()
+      await title.scrollIntoViewIfNeeded()
+      await expect(title).toBeVisible()
+    }
+    const positions = await page.locator(".cinema-stage").evaluateAll((els) => els.map((el) => getComputedStyle(el).position))
+    expect(new Set(positions)).toEqual(new Set(["relative"]))
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+}
+
 for (const [name, setup] of [
   ["with reduced motion", async (page: Page) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

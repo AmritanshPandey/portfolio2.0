@@ -55,6 +55,18 @@ The hero itself is unchanged and stays the view-transition target. Pinning the h
 - **At rest:** reduced motion, low battery, iPads and low-core Safari keep the pins, but every scene rests at its end. Phones read everything in the flow.
 - **Only transform, opacity and clip-path change**, which Safari composites.
 
-## Rolling out
+## Rolled out (2026-11-30)
 
-Each study needs its own scene plan; reuse the pieces. Agent Pay and Honasa already have device scenes, which are pinned scenes of their own, so their plans should merge with those rather than stack a second pin beside them. `StudyNext` should grow its frame once the studies have real media.
+All five studies use the scenes. Each opens with `StudyOpening` (in `study-scene.tsx`): the hero's frame grows into that study's product picture.
+
+| Study | Opening picture | Problem | The call (ink) | The work | Impact |
+|---|---|---|---|---|---|
+| PartnerBank | North Bank banking screen | fan-out | layers build | three-skin reel | figures land, 31 counts from 8 |
+| Agent Pay | anxiety curve | the three problem layers step in | the curve grows | unchanged: live demo and Duo device scene | four figures land (normal size: four don't fit large) |
+| Honasa | three brand product cards | fan-out | layers build | unchanged: three pinned device scenes | figures land |
+| Dror | manager dashboard | the three acts step in | validation figures land | reel: consumer SOS app, then enterprise dashboard | figures land |
+| Email Builder | the email built from four blocks | the client grid | the four levels build | the builder shift grows | figures land |
+
+Only PartnerBank counts a number, because it is the only study with a stated start and end ("8 → 31"). Captions for the layers now say they build from the base or foundations.
+
+Still open: `StudyNext` should grow its frame once the studies have real media.
