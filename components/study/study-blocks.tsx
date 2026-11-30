@@ -75,6 +75,7 @@ export function StudyLayers({ layers }: { layers: StudyLayer[] }) {
         <li
           key={l.ref}
           data-settle
+          data-cinema-step
           style={{ ...delay(i), width: `${100 - (n - 1 - i) * 7}%` }}
           className={clsx(
             "grid min-w-0 gap-x-[var(--col-gap)] gap-y-1 border px-4 py-4 sm:grid-cols-[3.5rem_minmax(0,0.9fr)_minmax(0,1.2fr)] sm:px-5",
@@ -140,12 +141,14 @@ export function StudyCalls({ calls }: { calls: StudyCall[] }) {
 // ─── Figures ─────────────────────────────────────────────────────────────────
 
 export interface StudyFigureItem {
-  figure: string
+  /** Usually text; a scene may pass a counting number (CinemaCount). */
+  figure: ReactNode
   label: string
 }
 
-/** The outcome in figures: big numbers on one ruled line, a note under each. */
-export function StudyFigures({ items }: { items: StudyFigureItem[] }) {
+/** The outcome in figures: big numbers on one ruled line, a note under each.
+ *  `large` sets them at scene scale. */
+export function StudyFigures({ items, large = false }: { items: StudyFigureItem[]; large?: boolean }) {
   return (
     <dl
       className="grid border-y border-foreground sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
@@ -155,11 +158,12 @@ export function StudyFigures({ items }: { items: StudyFigureItem[] }) {
         <div
           key={m.label}
           data-settle
+          data-cinema-step
           style={delay(i)}
           className={clsx("flex flex-col gap-3 py-8 sm:pr-6", i > 0 && "border-t border-border sm:border-l sm:border-t-0 sm:pl-6")}
         >
           <dt className="sr-only">{m.label}</dt>
-          <dd className="text-[clamp(2.25rem,4.6vw,4.5rem)] font-[800] leading-[0.95] tracking-[-0.04em] text-foreground tabular-nums [font-variation-settings:'wdth'_112]">
+          <dd className={clsx(large ? "whitespace-nowrap text-[clamp(2.75rem,5vw,6rem)]" : "text-[clamp(2.25rem,4.6vw,4.5rem)]", "font-[800] leading-[0.95] tracking-[-0.04em] text-foreground tabular-nums [font-variation-settings:'wdth'_112]")}>
             {m.figure}
           </dd>
           <dd className="max-w-[30ch] text-[15px] leading-snug text-muted-foreground">{m.label}</dd>

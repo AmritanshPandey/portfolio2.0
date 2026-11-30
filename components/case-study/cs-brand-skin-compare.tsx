@@ -36,7 +36,8 @@ const TXNS = [
   { name: "City Transit", date: "Sep 23", amount: "−12.00" },
 ]
 
-function BankScreen({ skin }: { skin: BrandSkin }) {
+/** One bank's screen in its skin. `inset` clears the wipe's corner labels. */
+export function BankScreen({ skin, inset = true }: { skin: BrandSkin; inset?: boolean }) {
   const vars = {
     "--b-primary": skin.primary,
     "--b-deep": skin.deep,
@@ -46,7 +47,7 @@ function BankScreen({ skin }: { skin: BrandSkin }) {
 
   return (
     // Top padding clears the BeforeAfter corner labels so they never sit on the top bar.
-    <div style={vars} className="bg-[#f6f6f4] px-4 pt-12 pb-4 text-[#16181a] sm:px-6 sm:pb-6">
+    <div style={vars} className={clsx("bg-[#f6f6f4] px-4 pb-4 text-[#16181a] sm:px-6 sm:pb-6", inset ? "pt-12" : "pt-4 sm:pt-6")}>
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">

@@ -102,6 +102,13 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   study's key decision (`CsSection variant="ink"`). On the night theme it
   lifts to a raised sheet. Anything drawn inside reads its tokens from where
   it sits.
+- Case studies are staged as scenes (`components/study/cinema.tsx`, spec
+  `docs/superpowers/specs/2026-11-29-study-cinema-design.md`): a chapter's
+  stage pins under the nav while its scroll plays a picture growing, a reel
+  sliding, layers building or figures landing; quiet editorial chapters sit
+  between the loud ones. The pin is CSS on desktop pointers; the motion runs
+  in live mode only, transform, opacity and clip-path only, and everything
+  rests at its end elsewhere. Piloted on PartnerBank.
 - Selected work is a deck (`work-gallery.tsx`): one card per study, pinned
   under the nav a little lower than the last, so the next slides up over it
   and the edges beneath show. The stacking is CSS (sticky, md and up); on a
