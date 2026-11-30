@@ -1009,6 +1009,37 @@
 }
 
 /* ─────────────────────────
+   STUDY CINEMA
+   A scene (components/study/cinema.tsx) is a tall block whose stage pins
+   under the nav while its scroll plays. Desktop pointers only: phones and
+   iPads read the same content in the flow of the page. The pin clears the
+   nav, the chapter strip under it below xl, and the study bar at the foot.
+───────────────────────── */
+:root {
+  --cinema-top: calc(var(--nav-h) + 2.25rem);
+  --cinema-foot: 2.75rem;
+}
+@media (min-width: 1280px) {
+  :root { --cinema-top: var(--nav-h); }
+}
+.cinema-block { position: relative; }
+.cinema-stage { position: relative; }
+@media (min-width: 768px) and (pointer: fine) {
+  .cinema-block {
+    height: calc(var(--cinema-len, 1) * 100svh + 100svh - var(--cinema-top) - var(--cinema-foot));
+  }
+  .cinema-stage {
+    position: sticky;
+    top: var(--cinema-top);
+    height: calc(100svh - var(--cinema-top) - var(--cinema-foot));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* ─────────────────────────
    WORK INDEX
    Editorial project list: hovering one row lets the others recede.
    Pointer-fine only, so touch devices never see dimmed rows.
