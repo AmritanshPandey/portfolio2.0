@@ -3,7 +3,9 @@ import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { AddLater } from "@/components/shared/add-later"
 import { WorkFrame } from "@/components/sections/work/work-frame"
+import { CinemaReel, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
+import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 import {
   DashboardMock,
@@ -51,7 +53,13 @@ export default function Page() {
         </div>
       </CsHeroShell>
 
-      <div className="ledger ledger-offset pb-8">
+      <StudyOpening
+        slug="citizen-safety"
+        label="The factory manager dashboard, recreated with illustrative figures"
+        picture={<DashboardMock />}
+      />
+
+      <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="A 10-person startup's consumer safety app lost its use case to COVID lockdowns before it could make money."
           role="Sole PM and designer, plus React frontend: PRDs at noon, design at night, code in the afternoons."
@@ -59,26 +67,65 @@ export default function Page() {
         />
       </div>
 
-      <StudyChapter
+      <StudyScene
         id="problem"
         index={1}
         label="Problem"
-        title="The product didn't fail. The world changed, twice."
-        lede="We built the right product twice. Both times, an outside event made the market disappear. In a 10-person team, I was the PM, the designer, and part of the frontend, in three blocks a day."
-        aside={
-          <StudyFigure caption="Three acts, two forcing functions.">
-            <DrorTimeline />
-          </StudyFigure>
+        length={0.75}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0.05} to={0.35}>
+                <SceneTitle>The product didn&apos;t fail. The world changed, twice.</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.25} to={0.55} y={28}>
+                <SceneLede className="mt-6">
+                  We built the right product twice. Both times, an outside event made the market disappear. In a 10-person team,
+                  I was the PM, the designer, and part of the frontend, in three blocks a day.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaSteps from={0.1} to={0.6} className="col-span-12 min-w-0 md:col-span-6 md:col-start-7">
+              <StudyFigure caption="Three acts, two forcing functions.">
+                <DrorTimeline />
+              </StudyFigure>
+            </CinemaSteps>
+          </div>
         }
       />
 
-      <StudyChapter
+      <StudyScene
         id="the-call"
         index={2}
         label="The pivot"
         ink
-        title="The decision that changed everything."
-        lede="Near-zero revenue and an erased use case. Enterprises with essential workers needed what we'd built, packaged for B2B, so we prototyped in days, showed it to clients, and committed."
+        length={1}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0} to={0.3}>
+                <SceneTitle>The decision that changed everything.</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.2} to={0.45} y={28}>
+                <SceneLede className="mt-6">
+                  Near-zero revenue and an erased use case. Enterprises with essential workers needed what we&apos;d built,
+                  packaged for B2B, so we prototyped in days, showed it to clients, and committed.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaSteps from={0.2} to={0.85} className="col-span-12 min-w-0 md:col-span-7 md:col-start-6">
+              <StudyFigure caption="The validation before committing.">
+                <StudyFigures
+                  items={[
+                    { figure: "3 days", label: "Idea to working prototype." },
+                    { figure: "~5", label: "Enterprises shown the prototype." },
+                    { figure: "6 weeks", label: "Pivot decision to first B2B product." },
+                  ]}
+                />
+              </StudyFigure>
+            </CinemaSteps>
+          </div>
+        }
       >
         <StudyOptions
           question="Which product would we be?"
@@ -94,23 +141,53 @@ export default function Page() {
             },
           ]}
         />
-        <StudyFigure width="column" caption="The validation before committing.">
-          <StudyFigures
-            items={[
-              { figure: "3 days", label: "Idea to working prototype." },
-              { figure: "~5", label: "Enterprises shown the prototype." },
-              { figure: "6 weeks", label: "Pivot decision to first B2B product." },
-            ]}
-          />
-        </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
-      <StudyChapter
+      <StudyScene
         id="the-work"
         index={3}
         label="The work"
-        title="Two products, the same team, eleven months."
-        lede="A consumer safety app built for India, then a workplace safety product rebuilt for enterprise, with a dashboard I designed at night and coded in the afternoons."
+        length={1}
+        stage={
+          <div className="flex flex-col gap-8">
+            <CinemaRise from={0} to={0.15} className="ledger-grid items-end gap-y-3">
+              <SceneTitle className="col-span-12 md:col-span-7">Two products, the same team, eleven months.</SceneTitle>
+              <SceneLede className="col-span-12 md:col-span-4 md:col-start-9">
+                A consumer safety app built for India, then a workplace safety product rebuilt for enterprise, with a dashboard I
+                designed at night and coded in the afternoons.
+              </SceneLede>
+            </CinemaRise>
+            <div className="-mx-[var(--gutter)] md:mx-0 md:[margin-inline:calc((100%-100vw)/2)]">
+              <CinemaReel
+                label="From the consumer app to the enterprise dashboard"
+                items={[
+                  {
+                    key: "consumer",
+                    label: "Act 1: a coded sketch of the consumer SOS app",
+                    node: (
+                      <div className="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[4px] bg-[#e9e7e1] ring-1 ring-foreground/[0.08]">
+                        <div className="w-[22%]">
+                          <SosSketch />
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "enterprise",
+                    label: "Act 3: the factory manager dashboard, recreated with illustrative figures",
+                    node: (
+                      <div className="flex aspect-[16/10] items-center overflow-hidden rounded-[4px] bg-[#f6f6f4] ring-1 ring-foreground/[0.08]">
+                        <div className="mx-auto w-[88%]">
+                          <DashboardMock />
+                        </div>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        }
       >
         <StudyScreen
           refLabel="Act 1 · Consumer app"
@@ -147,7 +224,7 @@ export default function Page() {
         <StudyFigure width="column" caption="What changed between the two products.">
           <ProductCompare />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
       <StudyChapter id="decisions" index={4} label="Decisions" title="In a trust product, one failure loses the user.">
         <StudyCalls
@@ -170,37 +247,62 @@ export default function Page() {
         </StudyFigure>
       </StudyChapter>
 
-      <StudyChapter
+      <StudyScene
         id="impact"
         index={5}
         label="Impact"
-        title="Revenue tracked COVID, not product quality."
-        lede="Company lifetime numbers, not just my 11 months. ₹1.98Cr sounds like a success. It isn't, against $494K (~₹4Cr) raised. We proved we could sell. We didn't prove the market would last."
+        length={0.75}
+        stage={
+          <div className="flex flex-col gap-10">
+            <CinemaRise from={0} to={0.2}>
+              <SceneTitle>Revenue tracked COVID, not product quality.</SceneTitle>
+              <SceneLede className="mt-5">
+                Company lifetime numbers, not just my 11 months. ₹1.98Cr sounds like a success. It isn&apos;t, against $494K
+                (~₹4Cr) raised. We proved we could sell. We didn&apos;t prove the market would last.
+              </SceneLede>
+            </CinemaRise>
+            <CinemaSteps from={0.15} to={0.75}>
+              <StudyFigures
+                large
+                items={[
+                  { figure: "₹1.98Cr", label: "Lifetime revenue, mostly B2B." },
+                  { figure: "$494K", label: "Raised over 4 rounds, seed." },
+                  { figure: "23rd", label: "Of 215 active competitors." },
+                ]}
+              />
+            </CinemaSteps>
+          </div>
+        }
       >
-        <StudyFigures
-          items={[
-            { figure: "₹1.98Cr", label: "Lifetime revenue, mostly B2B." },
-            { figure: "$494K", label: "Raised over 4 rounds, seed." },
-            { figure: "23rd", label: "Of 215 active competitors." },
-          ]}
-        />
         <StudyFigure width="column" caption="Company revenue by quarter against COVID restrictions. When restrictions lifted, revenue fell.">
           <RevenueChart />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
-      <StudyChapter
+      <StudyScene
         id="reflection"
         index={6}
         label="Reflection"
-        title="We built the right product for a temporary world."
-        lede="Product-market fit that depends on an outside event isn't durable. Happy clients didn't matter once the reason to buy was gone. Now I ask what happens when the forcing function goes away."
+        length={0.5}
+        stage={
+          <div>
+            <CinemaRise from={0} to={0.45} y={64}>
+              <SceneTitle size="xl">We built the right product for a temporary world.</SceneTitle>
+            </CinemaRise>
+            <CinemaRise from={0.35} to={0.75} y={24}>
+              <SceneLede className="mt-8">
+                Product-market fit that depends on an outside event isn&apos;t durable. Happy clients didn&apos;t matter once the
+                reason to buy was gone. Now I ask what happens when the forcing function goes away.
+              </SceneLede>
+            </CinemaRise>
+          </div>
+        }
       >
         <StudyReflection
           next="Look for the non-emergency version of the product in parallel, from early 2021."
           open="Whether the do-everything rhythm translates. It's a survival posture; leading through other people is a different skill."
         />
-      </StudyChapter>
+      </StudyScene>
     </div>
   )
 }

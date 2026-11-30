@@ -25,7 +25,7 @@ export function DrorTimeline() {
   return (
     <ol className="relative border-l border-border pl-6">
       {ACTS.map((a, i) => (
-        <li key={a.when} data-settle style={delay(i)} className="relative pb-6 last:pb-0">
+        <li key={a.when} data-settle data-cinema-step style={delay(i)} className="relative pb-6 last:pb-0">
           <span
             aria-hidden
             className={clsx(

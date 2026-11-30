@@ -1,6 +1,7 @@
 import clsx from "clsx"
 import type { ReactNode } from "react"
-import { CinemaScene } from "./cinema"
+import { WorkFrame } from "@/components/sections/work/work-frame"
+import { CinemaFade, CinemaGrow, CinemaScene } from "./cinema"
 
 /**
  * A study chapter played as a pinned scene (components/study/cinema.tsx).
@@ -63,6 +64,50 @@ export function SceneTitle({ children, size = "lg", className }: { children: Rea
     >
       {children}
     </h2>
+  )
+}
+
+/** A 16:10 frame never taller than a scene's stage leaves room for. */
+const STAGE_FRAME = "aspect-[16/10] w-full max-w-[calc((100svh-var(--cinema-top)-var(--cinema-foot)-4rem)*1.6)]"
+
+/**
+ * The opening scene, right after the hero: the hero's frame comes back at its
+ * size (the hero's right-hand columns) and grows to fill the screen, turning
+ * from the study's frame into `picture`, the product itself.
+ */
+export function StudyOpening({
+  slug,
+  picture,
+  label,
+  surface = "bg-[#f6f6f4]",
+  fit = "mx-auto w-[80%] origin-center scale-125",
+}: {
+  slug: string
+  picture: ReactNode
+  /** What the picture shows, for screen readers. */
+  label: string
+  /** The frame's ground behind the picture. */
+  surface?: string
+  /** How the picture sits in the frame. */
+  fit?: string
+}) {
+  return (
+    <CinemaScene length={0.75}>
+      <div className="ledger w-full">
+        <CinemaGrow from={0} to={0.75} start={0.42} origin="100% 50%" className={`${STAGE_FRAME} ml-auto`}>
+          <div className="relative h-full w-full overflow-hidden rounded-[4px] ring-1 ring-inset ring-foreground/[0.08]">
+            <CinemaFade from={0.15} to={0.5} className="absolute inset-0">
+              <WorkFrame slug={slug} />
+            </CinemaFade>
+            <CinemaFade from={0.15} to={0.5} invert className={clsx("absolute inset-0 flex items-center", surface)}>
+              <div className={fit} role="img" aria-label={label}>
+                {picture}
+              </div>
+            </CinemaFade>
+          </div>
+        </CinemaGrow>
+      </div>
+    </CinemaScene>
   )
 }
 

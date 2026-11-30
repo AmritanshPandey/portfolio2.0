@@ -3,9 +3,9 @@ import { BankScreen, CsBrandSkinCompare, type BrandSkin } from "@/components/cas
 import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { WorkFrame } from "@/components/sections/work/work-frame"
-import { CinemaCount, CinemaFade, CinemaGrow, CinemaReel, CinemaRise, CinemaScene, CinemaSteps } from "@/components/study/cinema"
+import { CinemaCount, CinemaGrow, CinemaReel, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
 import {
   StudyBars,
   StudyCalls,
@@ -25,9 +25,6 @@ const BRAND_SKINS: BrandSkin[] = [
 ]
 
 const BANKS = partnerBankBanks.map((b) => ({ name: b.name.split(" ")[0], color: b.to }))
-
-/** A 16:10 frame never taller than a scene's stage leaves room for. */
-const STAGE_FRAME = "aspect-[16/10] w-full max-w-[calc((100svh-var(--cinema-top)-var(--cinema-foot)-4rem)*1.6)]"
 
 /**
  * PartnerBank, staged as scenes (docs/superpowers/specs/2026-11-29-study-cinema-design.md):
@@ -67,24 +64,11 @@ export default function Page() {
         </div>
       </CsHeroShell>
 
-      {/* Opening: the hero's frame comes back at its size and grows to fill
-          the screen, turning from the placeholder into the product. */}
-      <CinemaScene length={0.75}>
-        <div className="ledger w-full">
-          <CinemaGrow from={0} to={0.75} start={0.42} origin="100% 50%" className={`${STAGE_FRAME} ml-auto`}>
-            <div className="relative h-full w-full overflow-hidden rounded-[4px] ring-1 ring-inset ring-foreground/[0.08]">
-              <CinemaFade from={0.15} to={0.5} className="absolute inset-0">
-                <WorkFrame slug="white-label-rfp" />
-              </CinemaFade>
-              <CinemaFade from={0.15} to={0.5} invert className="absolute inset-0 flex items-center bg-[#f6f6f4]">
-                <div className="mx-auto w-[80%] origin-center scale-125" role="img" aria-label="The PartnerBank demo, in the North Bank skin">
-                  <BankScreen skin={BRAND_SKINS[0]} inset={false} />
-                </div>
-              </CinemaFade>
-            </div>
-          </CinemaGrow>
-        </div>
-      </CinemaScene>
+      <StudyOpening
+        slug="white-label-rfp"
+        label="The PartnerBank demo, in the North Bank skin"
+        picture={<BankScreen skin={BRAND_SKINS[0]} inset={false} />}
+      />
 
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary

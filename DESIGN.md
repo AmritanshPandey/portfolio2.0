@@ -108,7 +108,9 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   sliding, layers building or figures landing; quiet editorial chapters sit
   between the loud ones. The pin is CSS on desktop pointers; the motion runs
   in live mode only, transform, opacity and clip-path only, and everything
-  rests at its end elsewhere. Piloted on PartnerBank.
+  rests at its end elsewhere. Every study opens with its frame growing
+  into the product (`StudyOpening`); Agent Pay and Honasa keep their own
+  pinned device scenes for The work.
 - Selected work is a deck (`work-gallery.tsx`): one card per study, pinned
   under the nav a little lower than the last, so the next slides up over it
   and the edges beneath show. The stacking is CSS (sticky, md and up); on a

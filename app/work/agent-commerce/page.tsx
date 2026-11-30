@@ -4,7 +4,9 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { DemoPoster } from "@/components/case-study/demo-poster"
 import { DeviceScene } from "@/components/case-study/device-scene"
 import { WorkFrame } from "@/components/sections/work/work-frame"
+import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
+import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
@@ -261,6 +263,7 @@ function Rows({ rows }: { rows: { ref: string; title: string; body: string; key?
         <li
           key={r.ref}
           data-settle
+          data-cinema-step
           style={{ ["--i" as string]: i }}
           className={`grid gap-x-[var(--col-gap)] gap-y-1 border-t py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${r.key ? "border-foreground" : "border-border"}`}
         >
@@ -310,7 +313,15 @@ export default function Page() {
         <CsProvenance kind="internal" label="Used inside Mastercard · demo white-labelled" />
       </CsHeroShell>
 
-      <div className="ledger ledger-offset pb-8">
+      <StudyOpening
+        slug="agent-commerce"
+        label="Anxiety across the journey, and the three moments Mastercard shows up"
+        surface="bg-background"
+        fit="mx-auto w-[86%] overflow-x-auto"
+        picture={<AnxietyCurve />}
+      />
+
+      <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="Agentic commerce is payment without a payment screen. With no checkout screen, how does Mastercard stay trusted and relevant?"
           role="I built the research toolkit, the multi-sensory trust framework, and a working React app with a Claude backend in two weeks."
@@ -318,13 +329,29 @@ export default function Page() {
         />
       </div>
 
-      <StudyChapter
+      <StudyScene
         id="problem"
         index={1}
         label="Problem"
-        title="When AI pays for you, where does trust come from?"
-        lede="In normal payments, trust lives in the interface: you see the checkout, you tap, you see the logo. Agentic commerce removes all of that. Three problems landed at once."
-        aside={<Rows rows={LAYERS.map((l) => ({ ref: l.ref, title: l.title, body: l.body, key: l.key }))} />}
+        length={0.75}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0.05} to={0.35}>
+                <SceneTitle>When AI pays for you, where does trust come from?</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.25} to={0.55} y={28}>
+                <SceneLede className="mt-6">
+                  In normal payments, trust lives in the interface: you see the checkout, you tap, you see the logo. Agentic
+                  commerce removes all of that. Three problems landed at once.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaSteps from={0.2} to={0.85} className="col-span-12 min-w-0 md:col-span-6 md:col-start-7">
+              <Rows rows={LAYERS.map((l) => ({ ref: l.ref, title: l.title, body: l.body, key: l.key }))} />
+            </CinemaSteps>
+          </div>
+        }
       >
         <StudyFigure
           width="column"
@@ -332,15 +359,37 @@ export default function Page() {
         >
           <Rows rows={INSIGHTS.map((n) => ({ ref: n.ref, title: n.finding, body: n.change }))} />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
-      <StudyChapter
+      <StudyScene
         id="silent-guardian"
         index={2}
         label="The silent guardian"
         ink
-        title="Invisible until the moment it matters. Then unmistakable."
-        lede="Brand wanted the logo at every stage. My read was the opposite: these flows work because they feel fluid. Mastercard is present the whole way, processing and protecting, but visible at only three moments: where someone needs to know they are safe."
+        length={1}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0} to={0.3}>
+                <SceneTitle>Invisible until the moment it matters. Then unmistakable.</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.2} to={0.45} y={28}>
+                <SceneLede className="mt-6">
+                  Brand wanted the logo at every stage. My read was the opposite: these flows work because they feel fluid.
+                  Mastercard is present the whole way, processing and protecting, but visible at only three moments: where
+                  someone needs to know they are safe.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaGrow from={0.1} to={0.7} start={0.84} origin="50% 50%" className="col-span-12 min-w-0 md:col-span-7">
+              <StudyFigure caption="Where anxiety peaks across the journey, and where Mastercard shows up.">
+                <div className="overflow-x-auto">
+                  <AnxietyCurve />
+                </div>
+              </StudyFigure>
+            </CinemaGrow>
+          </div>
+        }
       >
         <StudyOptions
           question="How visible should Mastercard be?"
@@ -356,15 +405,10 @@ export default function Page() {
             },
           ]}
         />
-        <StudyFigure width="column" caption="Where anxiety peaks across the journey, and where Mastercard shows up.">
-          <div className="space-y-10">
-            <div className="overflow-x-auto">
-              <AnxietyCurve />
-            </div>
-            <StageStrip />
-          </div>
+        <StudyFigure width="column">
+          <StageStrip />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
       <StudyChapter
         id="the-work"
@@ -493,14 +537,26 @@ export default function Page() {
         />
       </StudyChapter>
 
-      <StudyChapter
+      <StudyScene
         id="impact"
         index={5}
         label="Impact"
-        title="What this work actually changed."
-        lede="The silent guardian held up against Brand and became the agreed approach for Mastercard's role in agentic commerce."
+        length={0.75}
+        stage={
+          <div className="flex flex-col gap-10">
+            <CinemaRise from={0} to={0.2}>
+              <SceneTitle>What this work actually changed.</SceneTitle>
+              <SceneLede className="mt-5">
+                The silent guardian held up against Brand and became the agreed approach for Mastercard&apos;s role in agentic
+                commerce.
+              </SceneLede>
+            </CinemaRise>
+            <CinemaSteps from={0.15} to={0.75}>
+              <StudyFigures items={STATEMENT.map((m) => ({ figure: m.value, label: `${m.label}: ${m.note}.` }))} />
+            </CinemaSteps>
+          </div>
+        }
       >
-        <StudyFigures items={STATEMENT.map((m) => ({ figure: m.value, label: `${m.label}: ${m.note}.` }))} />
         <StudyFigure width="column">
           <Rows
             rows={[
@@ -513,21 +569,35 @@ export default function Page() {
             ]}
           />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
-      <StudyChapter
+      <StudyScene
         id="reflection"
         index={6}
         label="Reflection"
-        title="Trust is less about where you put the logo than what happens at the moment someone needs to know they are safe."
-        lede="Pushing back on Brand was a product argument. That decision is where the project stopped being about how things looked and started defining Mastercard's role in a new kind of commerce."
+        length={0.5}
+        stage={
+          <div>
+            <CinemaRise from={0} to={0.45} y={64}>
+              <SceneTitle className="max-w-[24ch]">
+                Trust is less about where you put the logo than what happens at the moment someone needs to know they are safe.
+              </SceneTitle>
+            </CinemaRise>
+            <CinemaRise from={0.35} to={0.75} y={24}>
+              <SceneLede className="mt-8">
+                Pushing back on Brand was a product argument. That decision is where the project stopped being about how things
+                looked and started defining Mastercard&apos;s role in a new kind of commerce.
+              </SceneLede>
+            </CinemaRise>
+          </div>
+        }
       >
         <StudyReflection
           learned="The Figma toolkit was for research. The React demo was for selling. Sometimes the best thing you can build is something that lets people do the work without you in the room."
           next="Measure the toolkit from day one. It's used across four teams and three regions, but I can't see exactly how, and what you can't see is hard to improve."
           open="There's no settled pattern for agentic payments yet. It's the most interesting problem I've worked on, and the least resolved."
         />
-      </StudyChapter>
+      </StudyScene>
     </div>
   )
 }

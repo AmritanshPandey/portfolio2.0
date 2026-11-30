@@ -4,7 +4,9 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { DeviceScene } from "@/components/case-study/device-scene"
 import { AddLater } from "@/components/shared/add-later"
 import { WorkFrame } from "@/components/sections/work/work-frame"
+import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
+import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
 import {
   StudyBars,
   StudyCalls,
@@ -104,7 +106,14 @@ export default function Page() {
         <CsProvenance kind="shipped" label="Shipped to production, 2022" />
       </CsHeroShell>
 
-      <div className="ledger ledger-offset pb-8">
+      <StudyOpening
+        slug="d2c-platform"
+        label="One product card in the three brand token sets"
+        fit="mx-auto w-[86%]"
+        picture={<BrandCards />}
+      />
+
+      <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="Three brands sold almost entirely through Amazon and Nykaa. Honasa needed its own storefronts before the next seasonal sale, with no design system and eight weeks."
           role="First in-house UX designer. Ran research, defined the shared architecture and tokens, designed PDP, cart, and checkout for all three brands, and owned handoff."
@@ -117,32 +126,73 @@ export default function Page() {
         />
       </div>
 
-      <StudyChapter
+      <StudyScene
         id="problem"
         index={1}
         label="Problem"
-        title="Three brands, no owned channel, and a tight window."
-        lede="Every sale went through Amazon or Nykaa, along with the commission and the customer data. The real problem was the math: two designers, four engineers, three brands, eight weeks, and no design process, component library or handoff workflow to start from."
-        aside={
-          <StudyFigure caption="Before: revenue without ownership. The marketplaces kept the commission and the data.">
-            <StudyFanout
-              tone="before"
-              source="Amazon · Nykaa"
-              sourceNote="3rd party"
-              targets={BRANDS.map((b) => ({ name: b.short }))}
-              targetNote="no data"
-            />
-          </StudyFigure>
+        length={0.75}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0.05} to={0.35}>
+                <SceneTitle>Three brands, no owned channel, and a tight window.</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.25} to={0.55} y={28}>
+                <SceneLede className="mt-6">
+                  Every sale went through Amazon or Nykaa, along with the commission and the customer data. The real problem was
+                  the math: two designers, four engineers, three brands, eight weeks, and no design process, component library or
+                  handoff workflow to start from.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaGrow from={0} to={0.5} start={0.86} origin="50% 50%" className="col-span-12 min-w-0 md:col-span-7">
+              <StudyFigure className="[&_svg]:max-h-[52svh]" caption="Before: revenue without ownership. The marketplaces kept the commission and the data.">
+                <StudyFanout
+                  tone="before"
+                  source="Amazon · Nykaa"
+                  sourceNote="3rd party"
+                  targets={BRANDS.map((b) => ({ name: b.short }))}
+                  targetNote="no data"
+                />
+              </StudyFigure>
+            </CinemaGrow>
+          </div>
         }
       />
 
-      <StudyChapter
+      <StudyScene
         id="the-call"
         index={2}
         label="The call"
         ink
-        title="One backbone, three token skins."
-        lede="The five-day research sprint found that all three brands shared identical commerce logic. They diverged only in visual language. So commerce shipped once, and each brand became a configuration on top."
+        length={1}
+        stage={
+          <div className="ledger-grid items-center gap-y-10">
+            <div className="col-span-12 min-w-0 md:col-span-5">
+              <CinemaRise from={0} to={0.3}>
+                <SceneTitle>One backbone, three token skins.</SceneTitle>
+              </CinemaRise>
+              <CinemaRise from={0.2} to={0.45} y={28}>
+                <SceneLede className="mt-6">
+                  The five-day research sprint found that all three brands shared identical commerce logic. They diverged only
+                  in visual language. So commerce shipped once, and each brand became a configuration on top.
+                </SceneLede>
+              </CinemaRise>
+            </div>
+            <CinemaSteps from={0.15} to={0.85} reverse className="col-span-12 min-w-0 md:col-span-7">
+              <StudyFigure caption="A shared backbone below, brand identity as a token layer above.">
+                <StudyLayers
+                  layers={[
+                    { ref: "L4", title: "Brand Storefront", body: "Campaign imagery and art direction, brand-specific only where it matters." },
+                    { ref: "L3", title: "Brand Token Layer", body: "Colour, type, radius, and elevation. A new skin is one configuration change.", key: true },
+                    { ref: "L2", title: "Shared Component Library", body: "Product card, line item, quantity control, CTA: one set of components." },
+                    { ref: "L1", title: "Core Commerce Logic", body: "PDP, cart, checkout, and post-purchase, shared by all three storefronts." },
+                  ]}
+                />
+              </StudyFigure>
+            </CinemaSteps>
+          </div>
+        }
       >
         <StudyOptions
           question="The math only worked one way."
@@ -158,28 +208,16 @@ export default function Page() {
             },
           ]}
         />
-        <div className="ledger-grid items-center gap-y-12">
-          <StudyFigure className="col-span-12 lg:col-span-7" caption="A shared backbone below, brand identity as a token layer above.">
-            <StudyLayers
-              layers={[
-                { ref: "L4", title: "Brand Storefront", body: "Campaign imagery and art direction, brand-specific only where it matters." },
-                { ref: "L3", title: "Brand Token Layer", body: "Colour, type, radius, and elevation. A new skin is one configuration change.", key: true },
-                { ref: "L2", title: "Shared Component Library", body: "Product card, line item, quantity control, CTA: one set of components." },
-                { ref: "L1", title: "Core Commerce Logic", body: "PDP, cart, checkout, and post-purchase, shared by all three storefronts." },
-              ]}
-            />
-          </StudyFigure>
-          <StudyFigure className="col-span-12 lg:col-span-4 lg:col-start-9" caption="After: owned channel, owned data.">
-            <StudyFanout
-              tone="after"
-              source="Token + Components"
-              sourceNote="Shared system"
-              targets={BRANDS.map((b) => ({ name: b.short, color: b.color }))}
-              targetNote="owned data"
-            />
-          </StudyFigure>
-        </div>
-      </StudyChapter>
+        <StudyFigure width="column" caption="After: owned channel, owned data.">
+          <StudyFanout
+            tone="after"
+            source="Token + Components"
+            sourceNote="Shared system"
+            targets={BRANDS.map((b) => ({ name: b.short, color: b.color }))}
+            targetNote="owned data"
+          />
+        </StudyFigure>
+      </StudyScene>
 
       <StudyChapter
         id="the-work"
@@ -242,20 +280,30 @@ export default function Page() {
         />
       </StudyChapter>
 
-      <StudyChapter
+      <StudyScene
         id="impact"
         index={5}
         label="Impact"
-        title="A system that kept paying back."
-        lede="Each later brand and improvement was faster than the one before."
+        length={0.75}
+        stage={
+          <div className="flex flex-col gap-10">
+            <CinemaRise from={0} to={0.2}>
+              <SceneTitle>A system that kept paying back.</SceneTitle>
+              <SceneLede className="mt-5">Each later brand and improvement was faster than the one before.</SceneLede>
+            </CinemaRise>
+            <CinemaSteps from={0.15} to={0.75}>
+              <StudyFigures
+                large
+                items={[
+                  { figure: "8 weeks", label: "Three storefronts, inside the sale deadline." },
+                  { figure: "3 weeks", label: "To onboard the next brand." },
+                  { figure: "Zero", label: "Ramp-up for two designers who joined later; the docs were the onboarding." },
+                ]}
+              />
+            </CinemaSteps>
+          </div>
+        }
       >
-        <StudyFigures
-          items={[
-            { figure: "8 weeks", label: "Three storefronts, inside the sale deadline." },
-            { figure: "3 weeks", label: "To onboard the next brand." },
-            { figure: "Zero", label: "Ramp-up for two designers who joined later; the docs were the onboarding." },
-          ]}
-        />
         <StudyFigure width="column">
           <StudyBars
             title="Time to launch a new brand on the system"
@@ -265,20 +313,32 @@ export default function Page() {
             ]}
           />
         </StudyFigure>
-      </StudyChapter>
+      </StudyScene>
 
-      <StudyChapter
+      <StudyScene
         id="reflection"
         index={6}
         label="Reflection"
-        title="Separate what varies from what doesn't, on day one."
-        lede="Scalable systems come from separating what varies from what doesn't, explicitly, on day one. Every hard call here was that principle under pressure."
+        length={0.5}
+        stage={
+          <div>
+            <CinemaRise from={0} to={0.45} y={64}>
+              <SceneTitle size="xl">Separate what varies from what doesn&apos;t, on day one.</SceneTitle>
+            </CinemaRise>
+            <CinemaRise from={0.35} to={0.75} y={24}>
+              <SceneLede className="mt-8">
+                Scalable systems come from separating what varies from what doesn&apos;t, explicitly, on day one. Every hard call
+                here was that principle under pressure.
+              </SceneLede>
+            </CinemaRise>
+          </div>
+        }
       >
         <StudyReflection
           next="Set up Storybook and the final tokens before launch. The post-launch refactor cost a cycle."
           open="Whether the no-bespoke-layouts rule survives a brand team with time, budget, and a strong opinion."
         />
-      </StudyChapter>
+      </StudyScene>
     </div>
   )
 }
