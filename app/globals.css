@@ -1039,6 +1039,17 @@
   }
 }
 
+/* The custom cursor (components/shared/cursor.tsx) runs only on a fine
+   pointer with motion allowed. Anywhere else its fixed, blended layers would
+   only cost: a blended layer over the page makes a phone recombine the screen
+   as it scrolls. So there they aren't drawn at all. */
+@media not all and (pointer: fine) {
+  [data-cursor-layers] { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cursor-layers] { display: none !important; }
+}
+
 /* ─────────────────────────
    WORK INDEX
    Editorial project list: hovering one row lets the others recede.
@@ -1383,6 +1394,24 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: color-mix(in oklab, var(--background) 40%, transparent);
+  }
+
+  /* Touch screens (phones, tablets): paper instead of frosted glass. A
+     phone's GPU redraws a backdrop blur on every scroll frame, the fixed
+     header's most of all. Without the blur, anything showing through would
+     be a sharp ghost, so the header and its controls are solid paper. */
+  @media (pointer: coarse) {
+    .glass,
+    .btn-line {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: var(--background);
+    }
+    .glass-plate {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: color-mix(in oklab, var(--background) 90%, transparent);
+    }
   }
 
   /* Solid where the browser can't blur, or the reader asks for less

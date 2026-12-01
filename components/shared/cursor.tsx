@@ -248,7 +248,10 @@ export function FancyCursor() {
   }, [applyState])
 
   return (
-    <>
+    // Touch screens and reduced motion never show the cursor; its layers stay
+    // out of the page there (globals.css), so nothing fixed or blended sits
+    // over a phone's scroll.
+    <div data-cursor-layers style={{ display: "contents" }}>
       {/* Dot — zero lag */}
       <div
         ref={dotRef}
@@ -378,6 +381,6 @@ export function FancyCursor() {
           />
         </div>
       </div>
-    </>
+    </div>
   )
 }
