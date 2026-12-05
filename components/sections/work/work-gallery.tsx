@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { ViewTransition } from "react"
-import { IconArrowUpRight } from "@tabler/icons-react"
 import type { WorkItem } from "@/lib/types/content"
 import { WorkFrame } from "./work-frame"
 import { WorkDeckLive } from "./work-deck-live"
@@ -26,7 +25,6 @@ export function WorkGallery({ items }: { items: WorkItem[] }) {
     <div data-work-deck className="work-deck relative">
       {items.map((item, i) => {
         const slug = slugOf(item.href)
-        const ref = String(i + 1).padStart(2, "0")
 
         return (
           <div key={item.href} className="contents">
@@ -50,10 +48,7 @@ export function WorkGallery({ items }: { items: WorkItem[] }) {
                   <div className="grid grid-cols-1 gap-y-6 p-4 sm:p-6 md:grid-cols-12 md:gap-x-[var(--col-gap)] md:p-8">
                     <div data-deck-text className="flex min-w-0 flex-col md:col-span-4 md:justify-between md:py-1">
                       <div>
-                        <p className="ledger-label flex items-baseline gap-3">
-                          <span className="text-foreground transition-colors duration-300 group-hover:text-accent">{ref}</span>
-                          <span className="truncate">{item.byline ?? item.role}</span>
-                        </p>
+                        <p className="ledger-label truncate">{item.byline ?? item.role}</p>
                         <h3 className="mt-4 max-w-[18ch] text-balance font-[720] text-[clamp(1.75rem,2.9vw,2.75rem)] leading-[1.02] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_104]">
                           {item.title}
                         </h3>
@@ -63,14 +58,8 @@ export function WorkGallery({ items }: { items: WorkItem[] }) {
                           </p>
                         )}
                       </div>
-                      <p className="ledger-label mt-6 flex items-center gap-2 text-foreground md:mt-0">
+                      <p className="ledger-label mt-6 text-foreground underline-offset-4 transition-colors duration-300 group-hover:text-accent group-hover:underline md:mt-0">
                         Read the case
-                        <IconArrowUpRight
-                          size={16}
-                          stroke={1.75}
-                          aria-hidden
-                          className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                        />
                       </p>
                     </div>
 

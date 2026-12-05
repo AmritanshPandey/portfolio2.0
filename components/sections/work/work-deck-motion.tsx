@@ -1,6 +1,6 @@
 "use client"
 
-import { animate, inView, scroll } from "framer-motion"
+import { inView, scroll } from "framer-motion"
 import { useEffect } from "react"
 
 /** How far a covered card eases back, and how dark it gets. */
@@ -8,7 +8,6 @@ const BACK = 0.08
 const SHADE = 0.14
 /** How far a picture is drawn in before its card pins, and settles from. */
 const DRAW = 0.08
-const EASE = [0.16, 1, 0.3, 1] as const
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
@@ -22,8 +21,6 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
  *   card's own box has moved), so a scroll is arithmetic and two writes per
  *   card: transform and opacity only, which Safari and Chrome both composite.
  *   Scroll is read only while the deck is near the screen.
- * - A card still below the screen when this loads arrives on its first
- *   view: its words rise in, its picture opens from an inset.
  * - A card's loop plays while it is on screen, and pauses otherwise.
  */
 export function WorkDeckMotion() {
@@ -85,39 +82,6 @@ export function WorkDeckMotion() {
         { margin: "200px 0px" },
       ),
     )
-
-    // Arrivals, for cards not yet seen. One already on screen stays put.
-    cards.forEach((card) => {
-      if (card.getBoundingClientRect().top < window.innerHeight) return
-      const words = Array.from(card.querySelectorAll<HTMLElement>("[data-deck-text] > div > *, [data-deck-text] > p"))
-      const picture = card.querySelector<HTMLElement>("[data-deck-media] figure")
-      words.forEach((w) => {
-        w.style.opacity = "0"
-        w.style.transform = "translateY(24px)"
-      })
-      if (picture) picture.style.clipPath = "inset(10% 8% 10% 8% round 4px)"
-      stops.push(
-        inView(
-          card,
-          () => {
-            words.forEach((w, k) => animate(w, { opacity: 1, transform: "translateY(0px)" }, { duration: 0.8, delay: 0.08 + k * 0.07, ease: EASE }))
-            if (picture) {
-              animate(picture, { clipPath: "inset(0% 0% 0% 0% round 4px)" }, { duration: 1.1, ease: EASE }).then(() => {
-                picture.style.clipPath = ""
-              })
-            }
-          },
-          { amount: 0.2 },
-        ),
-      )
-      stops.push(() => {
-        words.forEach((w) => {
-          w.style.opacity = ""
-          w.style.transform = ""
-        })
-        if (picture) picture.style.clipPath = ""
-      })
-    })
 
     deck.querySelectorAll<HTMLVideoElement>("[data-work-video]").forEach((video) => {
       stops.push(

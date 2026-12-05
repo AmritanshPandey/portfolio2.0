@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { IconArrowUpRight } from "@tabler/icons-react"
 
 export default function NotFound() {
   return (
@@ -20,7 +19,6 @@ export default function NotFound() {
             </p>
             <Link href="/" className="btn-ink mt-8">
               Back to home
-              <IconArrowUpRight size={16} stroke={2} aria-hidden className="btn-arrow" />
             </Link>
           </div>
         </div>

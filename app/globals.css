@@ -1515,56 +1515,13 @@
 [data-hero-field][data-static] .hero-dots { display: block; }
 
 /* ─────────────────────────
-   LEDGER · THE SETTLE
-   The site's one motion idea. Rules draw left to right, then content lands
-   on them. <SettleObserver> marks elements as they enter the viewport; until
-   it has mounted, nothing is hidden (no-JS and first paint stay legible).
-   Transform and opacity only, so it stays on the compositor.
+   LEDGER · THE SETTLE (retired)
+   Content used to fade and rise in as it scrolled into view. It no longer
+   does: a block is simply there, as printed. Motion is kept for what it
+   explains (a scene's scroll, a state change), not for arriving.
+   <SettleObserver> still marks [data-settle] blocks as they enter (tests and
+   a few pieces read data-settled); nothing here hides or moves them.
 ───────────────────────── */
-
-/* Quick on purpose: a block lands in 0.4s, and a list's stagger stops
-   growing after six items, so nothing below the fold keeps you waiting. */
-[data-settle] {
-  transition:
-    opacity 400ms var(--ease-out),
-    transform 400ms var(--ease-out);
-  transition-delay: calc(min(var(--i, 0), 6) * 35ms + var(--settle-delay, 0ms));
-}
-
-.settle-ready [data-settle]:not([data-settled]) {
-  opacity: 0;
-  /* 2D, so a waiting element is not promoted to its own layer. */
-  transform: translateY(0.55em);
-}
-
-[data-settle="rule"] {
-  transform-origin: left center;
-  transition: transform 600ms var(--ease-out);
-  transition-delay: calc(min(var(--i, 0), 6) * 35ms + var(--settle-delay, 0ms));
-}
-
-.settle-ready [data-settle="rule"]:not([data-settled]) {
-  opacity: 1;
-  transform: scaleX(0);
-}
-
-/* Section titles rise out of a slot as their rule finishes drawing: the line
-   lifts while a clip opens from the bottom, like the hero statement landing.
-   The clip always reaches past the box (negative insets) so descenders and
-   overhangs are never cut, and both ends are insets so it can interpolate. */
-[data-settle="title"] {
-  clip-path: inset(-0.15em -0.15em -0.3em -0.15em);
-  transition:
-    clip-path 640ms var(--ease-out),
-    transform 640ms var(--ease-out);
-  transition-delay: calc(160ms + var(--settle-delay, 0ms));
-}
-
-.settle-ready [data-settle="title"]:not([data-settled]) {
-  opacity: 1;
-  transform: translateY(0.45em);
-  clip-path: inset(100% -0.15em -0.3em -0.15em);
-}
 
 /* Loading: a single rule that runs left to right while a route streams in. */
 @keyframes ledger-run {

@@ -31,8 +31,11 @@ export function CTA({
   const router   = useRouter()
   const pathname = usePathname()
 
+  // The arrow says "this leaves the site" (another site, an email, a file);
+  // a link within the site carries none.
+  const leaves = newTab || /^(https?:|mailto:)|\.pdf$/.test(href ?? "")
   const Icon =
-    icon === "arrow" ? IconArrowUpRight :
+    icon === "arrow" ? (leaves ? IconArrowUpRight : null) :
       icon === "download" ? IconDownload :
         null
 
