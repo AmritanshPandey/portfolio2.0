@@ -115,8 +115,9 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   under the nav a little lower than the last, so the next slides up over it
   and the edges beneath show. The stacking is CSS (sticky, md and up); on a
   desktop pointer in live mode the covered card eases back to 0.92 and dims,
-  each picture settles from slightly drawn in, and an unseen card's words
-  rise in (`work-deck-motion.tsx`, Framer, transform and opacity only).
+  and each picture settles from slightly drawn in as its card pins
+  (`work-deck-motion.tsx`, Framer, transform and opacity only, tied to the
+  scroll).
   Phones read the cards as a column. A card's picture is `WorkFrame`, the
   same frame as the study's hero and the "next" link: a study's `media` in
   `lib/data/work.ts` (a muted loop with a poster, or an image, under
@@ -135,11 +136,18 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
 
 ## 5. Motion
 
-One idea, used everywhere it appears: **the settle**. Rules draw left to right,
-then content lands a few pixels onto them (`data-settle`, driven by
-`SettleObserver`). Section titles land bolder: they rise out of a slot as their
-rule finishes (`data-settle="title"`, a clip that opens from the bottom). Transform and opacity only. The hero runs the same settle in
-pure CSS on load and stays legible if the animation never runs.
+Motion explains; it doesn't decorate. Content does not fade or rise in as it
+scrolls into view: a block is simply there, as printed (the old settle is
+retired; `data-settle` attributes remain only as markers). What moves does so
+because it shows something: a case-study scene playing with the scroll, the
+work deck stacking, a state changing on hover or press. The hero runs a short
+rise in pure CSS on load and stays legible if the animation never runs.
+
+Arrows (↗) mean the link leaves the site: another site, an email, a file.
+Links within the site carry none; they answer hover by underlining or turning
+ultramarine. A small mono label sits above a heading only when it carries
+information (a role, a category and read time, a step in a sequence), never
+as a number for its own sake.
 
 The hero has one ambient layer, **the dot field** (`HeroField`): a fine screen
 of tiny ink dots packed 8px apart, one even tone, filling the hero from the

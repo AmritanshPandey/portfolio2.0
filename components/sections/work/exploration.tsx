@@ -1,6 +1,5 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { IconArrowUpRight } from "@tabler/icons-react"
 
 import { explorationItems, systemItems } from "@/lib/data"
 import { FintechSystemSpecimen, PlanRSpecimen } from "./exploration-specimens"
@@ -66,10 +65,7 @@ export default function ExplorationsSection() {
 
           <div className="flex flex-1 flex-col px-1 pb-2 pt-6 sm:px-2 sm:pt-7">
             <div className="flex items-baseline justify-between gap-4">
-              <p className="ledger-label flex items-baseline gap-4">
-                <span className="text-foreground transition-colors duration-300 group-hover:text-accent">
-                  E{i + 1}
-                </span>
+              <p className="ledger-label">
                 {card.status === "Live" ? (
                   <span className="inline-flex items-center gap-1.5">
                     <span aria-hidden className="size-1.5 bg-accent" />
@@ -79,12 +75,6 @@ export default function ExplorationsSection() {
                   <span>{card.status}</span>
                 )}
               </p>
-              <IconArrowUpRight
-                size={20}
-                stroke={1.75}
-                aria-hidden
-                className="shrink-0 text-foreground transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
             </div>
 
             <h3 className="mt-3 max-w-[22ch] text-balance font-[720] text-[clamp(1.5rem,2.2vw,2.25rem)] leading-[1.04] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_104]">
