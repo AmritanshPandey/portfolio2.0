@@ -47,10 +47,18 @@ test.describe("on a desktop pointer", () => {
     expect(top).toBeGreaterThan(scale)
   })
 
-  test("a study with no media yet holds its place, and keeps its link and morph", async ({ page }) => {
+  test("a study with no media shows its own coded picture, and keeps its link and morph", async ({ page }) => {
     await page.goto("/")
     const first = cards(page).first()
-    await expect(first.locator("[data-work-placeholder]")).toHaveCount(1)
+    await expect(first.locator("[data-work-picture]")).toHaveCount(1)
+    await expect(page.locator("[data-work-placeholder]")).toHaveCount(0)
+    // The picture is scaled to the frame, not cut off by it.
+    const fit = await first.locator("[data-work-frame] .study-picture").evaluate((el) => {
+      const f = el.closest("[data-work-frame]")!.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      return r.width <= f.width * 1.02
+    })
+    expect(fit).toBe(true)
     await expect(first.locator("a")).toHaveAttribute("href", "/work/white-label-rfp")
     await expect(first.locator("[data-work-frame='white-label-rfp']")).toHaveCount(1)
   })

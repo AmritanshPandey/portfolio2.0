@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import clsx from "clsx"
-import { IconArrowUpRight } from "@tabler/icons-react"
 import type { ArticleItem } from "@/lib/types/content"
 
 /**
@@ -84,14 +83,8 @@ export function ArticlesIndex({ articles }: { articles: ArticleItem[] }) {
                 data-cursor-label="Read"
                 className="work-row group ledger-grid gap-y-3 border-t border-border py-7 last:border-b md:py-10"
               >
-                <p className="ledger-label col-span-12 flex flex-wrap gap-x-4 md:col-span-3">
-                  <span className="text-foreground transition-colors duration-300 group-hover:text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {lead && <span className="text-accent">Featured</span>}
-                  <span className="basis-full md:mt-1">{meta}</span>
-                </p>
-                <div className="col-span-11 min-w-0 md:col-span-7">
+                <p className="ledger-label col-span-12 md:col-span-3 md:mt-1">{meta}</p>
+                <div className="col-span-12 min-w-0 md:col-span-8">
                   <h2
                     className={clsx(
                       "font-[760] leading-[1.02] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_108] text-balance",
@@ -104,12 +97,6 @@ export function ArticlesIndex({ articles }: { articles: ArticleItem[] }) {
                     {article.description}
                   </p>
                 </div>
-                <IconArrowUpRight
-                  size={22}
-                  stroke={1.75}
-                  aria-hidden
-                  className="col-span-1 justify-self-end text-foreground transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:-translate-y-1 md:col-start-12"
-                />
               </Link>
             )
           })}

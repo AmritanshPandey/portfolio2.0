@@ -1050,6 +1050,33 @@
   [data-cursor-layers] { display: none !important; }
 }
 
+/* A study's picture in its frame (work-frame.tsx): laid out at one width,
+   900px, and scaled to the frame's width in steps, so it composes the same
+   in a hero's column, a home card and a full-screen opening. Each step's
+   scale fits the narrowest frame in its range (scale x 900 <= that width),
+   so the picture is never cut off at the sides. */
+.study-picture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  translate: -50% -50%;
+  scale: var(--pic-scale, 1.38);
+}
+@container (max-width: 1240px) { .study-picture { --pic-scale: 1.24; } }
+@container (max-width: 1120px) { .study-picture { --pic-scale: 1.11; } }
+@container (max-width: 1000px) { .study-picture { --pic-scale: 1.0; } }
+@container (max-width: 900px) { .study-picture { --pic-scale: 0.89; } }
+@container (max-width: 800px) { .study-picture { --pic-scale: 0.78; } }
+@container (max-width: 700px) { .study-picture { --pic-scale: 0.67; } }
+@container (max-width: 600px) { .study-picture { --pic-scale: 0.58; } }
+@container (max-width: 520px) { .study-picture { --pic-scale: 0.49; } }
+@container (max-width: 440px) { .study-picture { --pic-scale: 0.42; } }
+@container (max-width: 380px) { .study-picture { --pic-scale: 0.39; } }
+@container (max-width: 350px) { .study-picture { --pic-scale: 0.355; } }
+@container (max-width: 320px) { .study-picture { --pic-scale: 0.32; } }
+@container (max-width: 290px) { .study-picture { --pic-scale: 0.29; } }
+
 /* ─────────────────────────
    WORK INDEX
    Editorial project list: hovering one row lets the others recede.

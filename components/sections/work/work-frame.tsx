@@ -1,4 +1,6 @@
 import Image from "next/image"
+import clsx from "clsx"
+import { STUDY_PICTURES } from "@/components/study/study-pictures"
 import { workItems } from "@/lib/data"
 
 /**
@@ -8,7 +10,8 @@ import { workItems } from "@/lib/data"
  * With media (lib/data/work.ts `media`, files under public/work/<slug>/) it
  * shows the loop or the image; a loop starts paused and the home deck plays
  * it while its card is on screen (work-deck-motion.tsx). Without media it
- * holds the place: the study's reference, and a note of what goes here.
+ * shows the study's own coded picture (study-pictures.tsx), the one its case
+ * study opens with; only a study with neither holds a placeholder.
  */
 export function WorkFrame({ slug }: { slug: string }) {
   const index = workItems.findIndex((w) => w.href === `/work/${slug}`)
@@ -16,6 +19,7 @@ export function WorkFrame({ slug }: { slug: string }) {
   if (!item) return null
   const ref = String(item.order).padStart(2, "0")
   const media = item.media
+  const picture = STUDY_PICTURES[slug]
 
   return (
     <div
@@ -47,6 +51,16 @@ export function WorkFrame({ slug }: { slug: string }) {
           className="object-cover"
           unoptimized={media.src.endsWith(".gif")}
         />
+      ) : picture ? (
+        // The study's own coded picture, laid out at one width and scaled to
+        // the frame, so it reads the same on the home deck and in a hero.
+        <div data-work-picture className={clsx("absolute inset-0", picture.surface)}>
+          <div className="study-picture">
+            <div className={picture.fit} role="img" aria-label={picture.label}>
+              {picture.node}
+            </div>
+          </div>
+        </div>
       ) : (
         <div data-work-placeholder aria-hidden className="absolute inset-0 flex flex-col justify-between p-[5%]">
           <p className="ledger-label flex justify-between gap-4">

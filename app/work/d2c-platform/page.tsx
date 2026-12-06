@@ -4,6 +4,7 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { DeviceScene } from "@/components/case-study/device-scene"
 import { AddLater } from "@/components/shared/add-later"
 import { WorkFrame } from "@/components/sections/work/work-frame"
+import { BrandCards, HONASA_BRANDS as BRANDS } from "@/components/study/study-pictures"
 import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
 import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
@@ -16,64 +17,6 @@ import {
   StudyOptions,
   StudyReflection,
 } from "@/components/study/study-blocks"
-
-// The real storefront accents: the token layer that varies per brand
-// (mockup palettes, DESIGN.md §2).
-const BRAND = {
-  mamaearth: "#00AFEF",
-  dermaco: "#217A6E",
-  aqualogica: "#0066CC",
-} as const
-
-const BRANDS = [
-  { name: "Mamaearth", short: "Mamaearth", color: BRAND.mamaearth, radius: "14px", font: "DM Sans", tagline: "Natural · Toxin Free", product: "Vitamin C" },
-  { name: "The Derma Co.", short: "Derma Co.", color: BRAND.dermaco, radius: "8px", font: "Inter", tagline: "Clinically Tested", product: "AHA · BHA" },
-  { name: "Aqualogica", short: "Aqualogica", color: BRAND.aqualogica, radius: "12px", font: "Figtree", tagline: "Glow · Hydrate", product: "Glow+ Dew" },
-]
-
-/** One product card, configured three ways: the same markup, three token sets. */
-function BrandCards() {
-  return (
-    <div className="grid gap-x-[var(--col-gap)] gap-y-10 md:grid-cols-3">
-      {BRANDS.map((b, i) => (
-        <div key={b.name} data-settle style={{ ["--i" as string]: i }}>
-          {/* The storefront's own card: someone else's interface. */}
-          <div
-            data-keep-radius
-            className="overflow-hidden border border-[#e4e2dc] bg-white text-[#1a1a1a]"
-            style={{ borderRadius: b.radius, fontFamily: "var(--ff-sans), ui-sans-serif, system-ui, sans-serif" }}
-          >
-            <div className="grid h-36 place-items-center" style={{ background: b.color }}>
-              <div className="h-20 w-12 rounded-[6px] bg-white/90" />
-            </div>
-            <div className="p-4">
-              <p className="text-[11px] text-[#6b6862]">{b.tagline}</p>
-              <p className="mt-1 text-[15px] font-semibold">{b.product}</p>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-[14px] font-semibold">₹ 549</span>
-                <span className="px-4 py-2 text-[12px] font-semibold text-white" style={{ background: b.color, borderRadius: b.radius }}>
-                  Add to Cart
-                </span>
-              </div>
-            </div>
-          </div>
-          <dl className="mt-4 border-b border-border">
-            {[
-              ["primary", b.color],
-              ["radius", b.radius],
-              ["font", b.font],
-            ].map(([k, v]) => (
-              <div key={k} className="flex justify-between border-t border-border py-2">
-                <dt className="ledger-label">{k}</dt>
-                <dd className="ledger-label text-foreground">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 export default function Page() {
   return (

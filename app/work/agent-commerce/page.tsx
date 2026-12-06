@@ -4,6 +4,7 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { DemoPoster } from "@/components/case-study/demo-poster"
 import { DeviceScene } from "@/components/case-study/device-scene"
 import { WorkFrame } from "@/components/sections/work/work-frame"
+import { AnxietyCurve } from "@/components/study/study-pictures"
 import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
 import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
@@ -121,66 +122,6 @@ const IMPACT_ROWS = [
 ]
 
 // ─── VISUALS ──────────────────────────────────────────────────────────────────
-
-/**
- * Anxiety across the 7-stage journey, peaking exactly where the guardian
- * appears. Colours come from tokens, so it reads on paper, on night and in
- * the ink band. It never draws narrower than 560px (the wrapper scrolls), so
- * 14-unit labels never render under 11px.
- */
-function AnxietyCurve() {
-  const stages = ["Intent", "Browse", "Select", "Confirm", "Verify", "Complete", "Done"]
-  const xs = [40, 140, 240, 340, 440, 540, 640]
-  const guardian: [number, number][] = [[340, 62], [440, 51], [540, 79]]
-  return (
-    <svg
-      viewBox="0 0 700 200"
-      className="h-auto w-full min-w-[560px]"
-      role="img"
-      aria-label="User anxiety across the payment journey, peaking at the three guardian moments: confirm, verify, complete."
-    >
-      {/* Where Mastercard shows up */}
-      <rect x="300" y="30" width="280" height="126" fill="none" stroke="var(--border)" strokeDasharray="3 5" />
-      <text x="440" y="20" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="14" fill="var(--accent)">Mastercard shows up</text>
-
-      <line x1="20" y1="156" x2="680" y2="156" stroke="var(--border)" />
-      <text x="20" y="48" fontFamily="var(--font-mono)" fontSize="14" fill="var(--text-muted)">Anxiety</text>
-
-      <path
-        d="M40 139 C 120 146 180 148 240 134 C 290 118 320 76 340 62 C 380 52 420 48 440 51 C 480 56 510 72 540 79 C 590 106 600 138 660 139"
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-
-      {/* The three guardian moments, as the site's square marks */}
-      {guardian.map(([x, y]) => (
-        <g key={x}>
-          <rect x={x - 9} y={y - 9} width="18" height="18" fill="var(--background)" stroke="var(--accent)" strokeWidth="1.5" />
-          <rect x={x - 4} y={y - 4} width="8" height="8" fill="var(--accent)" />
-        </g>
-      ))}
-
-      {stages.map((s, i) => {
-        const active = i >= 3 && i <= 5
-        return (
-          <text
-            key={s}
-            x={xs[i]}
-            y="184"
-            textAnchor="middle"
-            fontSize="14"
-            fontWeight={active ? 600 : 400}
-            fill={active ? "var(--accent)" : "var(--text-muted)"}
-          >
-            {s}
-          </text>
-        )
-      })}
-    </svg>
-  )
-}
 
 /** Glyphs for the three sensory channels: visual mark, audio cue, haptic pulse. */
 function SensoryGlyph({ kind }: { kind: "visual" | "sound" | "haptic" }) {
