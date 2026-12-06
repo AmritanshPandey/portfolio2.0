@@ -51,7 +51,7 @@ function SectionHeader({
 }) {
   return (
     <div id={id} className="mb-6 scroll-mt-28">
-      <p className="fin-eyebrow text-[var(--fin-brand)]">{label}</p>
+      <p className="ledger-label">{label}</p>
       <h2 className="fin-h2 mt-3 max-w-3xl text-[var(--fin-text-primary)]">{title}</h2>
       <p className="fin-lead mt-3 max-w-[68ch] text-[var(--fin-text-secondary)]">{description}</p>
     </div>
@@ -632,24 +632,10 @@ export function FintechSystemCatalogPage() {
   return (
     <div className="fintech-system min-h-screen bg-[var(--fin-bg)] text-[var(--fin-text-primary)] selection:bg-emerald-400/20">
       <section id="overview" className="relative overflow-hidden border-b border-[var(--fin-border)]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_20%,rgba(0,230,118,0.11),transparent_32%),linear-gradient(180deg,rgba(0,200,83,0.04),transparent_38%)]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--fin-brand)] to-transparent" />
         <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-28 md:px-8 md:pb-16 md:pt-32">
           <div className="grid gap-9 lg:grid-cols-[1fr_340px] lg:items-end">
             <div>
-              {/* Standardised breadcrumb kicker */}
-              <nav className="mb-6 flex flex-wrap items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--fin-text-secondary)]">
-                <span>Design System</span>
-                <span className="h-1 w-1 rounded-full" style={{ background: "var(--fin-brand)" }} />
-                <span style={{ color: "var(--fin-brand)" }}>Fintech Interface</span>
-                <span className="h-1 w-1 rounded-full bg-[var(--fin-border)]" />
-                <span>Reusable Library</span>
-              </nav>
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <FinBadge tone="safe">Cash-like clarity</FinBadge>
-                <FinBadge tone="neutral" icon={false}>Mobile-first</FinBadge>
-                <FinBadge tone="neutral" icon={false}>Fast finance</FinBadge>
-              </div>
+              <p className="ledger-label mb-6">Design system · Fintech interface</p>
               <h1 className="type-page-title max-w-3xl text-[var(--fin-text-primary)]">
                 Money movement that feels instant, clear, and calm.
               </h1>
@@ -686,26 +672,16 @@ export function FintechSystemCatalogPage() {
             </FinSurface>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              ["03", "example screens"],
-              ["04", "palette stories"],
-              ["10", "component families"],
-              ["17", "money flows"],
-            ].map(([value, label]) => (
-              <div key={label} className="bg-fin-surface-78 rounded-2xl border border-[var(--fin-border)] p-5 shadow-[var(--fin-shadow-flat)] backdrop-blur">
-                <p className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-[var(--fin-text-primary)] tabular-nums">{value}</p>
-                <p className="fin-eyebrow mt-2 text-[var(--fin-text-secondary)]">{label}</p>
-              </div>
-            ))}
-          </div>
+          <p className="ledger-label mt-10 border-t border-[var(--fin-border)] pt-4">
+            3 example screens · 4 palette stories · 10 component families · 17 money flows
+          </p>
         </div>
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[180px_1fr]">
         <aside className="hidden lg:block">
           <nav className="sticky top-28 space-y-0.5 border-l border-[var(--fin-border)] pl-4" aria-label="Fintech system sections">
-            <p className="fin-eyebrow mb-3 text-[var(--fin-text-secondary)]">On this page</p>
+            <p className="ledger-label mb-3">On this page</p>
             {sectionNav.slice(1).map((item) => (
               <a
                 key={item.id}

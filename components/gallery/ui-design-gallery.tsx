@@ -4,7 +4,6 @@ import Image from "next/image"
 import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import {
-  IconBookmark,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconLayoutDashboard,
@@ -28,16 +27,18 @@ type Shot = {
   year: string
   tags: string[]
   featured?: boolean
+  /** No real screens yet: kept here, left out of the board. */
+  hidden?: boolean
 }
 
 const CATEGORIES: ShotCategory[] = ["All", "Web App", "Systems", "Mobile"]
 
-const SHOTS: Shot[] = [
+const ALL_SHOTS: Shot[] = [
   {
     title: "PartnerBank Demo Builder",
     category: "Systems",
     description: "A configurable demo surface for assembling bank narratives without rebuilds.",
-    image: "/assets/images/work/white-label-platform.jpg",
+    image: "/assets/images/gallery/partnerbank.webp",
     href: "/work/white-label-rfp",
     format: "System",
     year: "2025",
@@ -48,7 +49,7 @@ const SHOTS: Shot[] = [
     title: "Commerce Operations Hub",
     category: "Web App",
     description: "Shared catalog, campaign, checkout, and reporting patterns for D2C teams.",
-    image: "/assets/images/work/commerce-platform.jpg",
+    image: "/assets/images/gallery/honasa.webp",
     href: "/work/d2c-platform",
     format: "Desktop",
     year: "2024",
@@ -58,7 +59,7 @@ const SHOTS: Shot[] = [
     title: "Fintech AI Interface System",
     category: "Systems",
     description: "Finance surfaces for classification, review queues, metrics, and risk decisions.",
-    image: "/assets/images/work/fintech-ai-system.jpg",
+    image: "/assets/images/gallery/fintech-system.webp",
     href: "/systems/fintech-ai-interface",
     format: "System",
     year: "2026",
@@ -73,6 +74,7 @@ const SHOTS: Shot[] = [
     format: "Mobile",
     year: "2024",
     tags: ["Retail", "Drops", "Mobile"],
+    hidden: true,
   },
   {
     title: "Weather Skincare Planner",
@@ -83,12 +85,13 @@ const SHOTS: Shot[] = [
     format: "Mobile",
     year: "2024",
     tags: ["Wellness", "Routine", "Forecast"],
+    hidden: true,
   },
   {
     title: "Execution Planning System",
     category: "Web App",
     description: "Goal, week, and review loops shaped into one execution workspace.",
-    image: "/assets/images/work/execution-system.jpg",
+    image: "/assets/images/gallery/planr.webp",
     href: "/explorations/personal-execution-system",
     format: "Desktop",
     year: "2025",
@@ -98,13 +101,15 @@ const SHOTS: Shot[] = [
     title: "Design Tokens Workspace",
     category: "Systems",
     description: "Token, component, and template foundations for repeatable production.",
-    image: "/assets/images/work/design-tokens.jpg",
+    image: "/assets/images/gallery/email-builder.webp",
     href: "/work/email-builder",
     format: "System",
     year: "2024",
     tags: ["Tokens", "Templates", "Email"],
   },
 ]
+
+const SHOTS = ALL_SHOTS.filter((shot) => !shot.hidden)
 
 function FormatIcon({ format }: { format: Shot["format"] }) {
   if (format === "Mobile") {
@@ -198,15 +203,12 @@ function ShotCard({
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/16 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-          <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white/86 opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+          <div className="absolute left-3 top-3 flex items-center gap-1.5 font-mono text-[11px] text-white/86 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             <FormatIcon format={shot.format} />
             {shot.format}
           </div>
 
           <div className="absolute right-3 top-3 flex gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-950 shadow-[0_8px_22px_rgba(0,0,0,0.24)]">
-              <IconBookmark size={15} strokeWidth={2} aria-hidden="true" />
-            </span>
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-950 shadow-[0_8px_22px_rgba(0,0,0,0.24)]">
               <IconMaximize size={15} strokeWidth={2} aria-hidden="true" />
             </span>
@@ -217,16 +219,7 @@ function ShotCard({
             <p className="mt-1 line-clamp-2 max-w-[32ch] text-xs leading-5 text-white/72">
               {shot.description}
             </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {shot.tags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-white/14 bg-white/10 px-2 py-1 text-[11px] font-medium text-white/78 backdrop-blur"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <p className="mt-3 font-mono text-[11px] text-white/70">{shot.tags.join(" · ")}</p>
           </div>
         </div>
       </button>
@@ -297,45 +290,35 @@ export function UiDesignGallery() {
                 type="button"
                 onClick={() => setSelectedShot(featuredShot)}
                 data-hero-card
-                className="group relative col-span-12 block aspect-[4/3] overflow-hidden bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background lg:col-span-6"
+                className="group relative col-span-12 block overflow-hidden bg-card md:aspect-[4/3] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background lg:col-span-6"
                 aria-label={`Open featured design: ${featuredShot.title}`}
               >
-                <Image
-                  src={featuredShot.image}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 44vw, 100vw"
-                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/22 to-transparent" />
-                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white/86 backdrop-blur">
-                  <FormatIcon format={featuredShot.format} />
-                  Featured design
+                {/* On a phone the words sit under the picture; from md they sit over it. */}
+                <div className="relative aspect-[4/3] overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                  <Image
+                    src={featuredShot.image}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 44vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+                  />
                 </div>
+                <div className="absolute inset-0 hidden bg-gradient-to-t from-black/82 via-black/22 to-transparent md:block" />
                 <div className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-neutral-950 shadow-[0_10px_26px_rgba(0,0,0,0.28)]">
                   <IconMaximize size={16} strokeWidth={2} aria-hidden="true" />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
-                  <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/56">
+                <div className="relative p-5 md:absolute md:inset-x-0 md:bottom-0 md:p-6">
+                  <p className="mb-2 font-mono text-[11px] text-muted-foreground md:text-white/70">
                     {featuredShot.category} / {featuredShot.year}
                   </p>
-                  <h2 className="max-w-xl text-2xl font-semibold leading-tight text-white md:text-3xl">
+                  <h2 className="max-w-xl text-2xl font-semibold leading-tight text-foreground md:text-3xl md:text-white">
                     {featuredShot.title}
                   </h2>
-                  <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground md:text-white/70">
                     {featuredShot.description}
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {featuredShot.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-white/14 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/76 backdrop-blur"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                  <p className="mt-4 font-mono text-[11px] text-muted-foreground md:text-white/70">{featuredShot.tags.join(" · ")}</p>
                 </div>
               </button>
             </div>
@@ -404,7 +387,7 @@ export function UiDesignGallery() {
             <aside className="border-t border-white/10 bg-neutral-950 p-5 text-white lg:border-l lg:border-t-0 lg:p-6">
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                  <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+                  <p className="mb-2 font-mono text-[11px] text-white/60">
                     {selectedShot.category} / {selectedShot.year}
                   </p>
                   <h2 id="gallery-preview-title" className="text-xl font-semibold leading-tight">
@@ -424,16 +407,7 @@ export function UiDesignGallery() {
 
               <p className="text-sm leading-6 text-white/68">{selectedShot.description}</p>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {selectedShot.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-white/12 bg-white/7 px-2.5 py-1 text-[11px] font-medium text-white/70"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-5 font-mono text-[11px] text-white/70">{selectedShot.tags.join(" · ")}</p>
 
               <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 p-4">
                 <p className="mb-1 text-xs text-white/45">Format</p>

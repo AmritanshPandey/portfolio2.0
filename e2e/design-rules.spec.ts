@@ -22,7 +22,10 @@ for (const path of ["/", "/work/white-label-rfp", "/lab"]) {
 test("labels above headings are never a bare number on the work cards", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
-  const labels = await page.locator("[data-work-deck] .ledger-label, #explorations .ledger-label").allInnerTexts()
+  // Labels drawn inside a study's picture belong to the picture, not the card.
+  const labels = await page
+    .locator("[data-work-deck] .ledger-label:not([data-work-picture] *), #explorations .ledger-label")
+    .allInnerTexts()
   for (const l of labels) expect(l.trim(), l).not.toMatch(/^(E?\d{1,2})(\s|$)/)
 })
 

@@ -1,5 +1,5 @@
 import { CsHeroShell } from "@/components/case-study/cs-hero-shell"
-import { BankScreen, CsBrandSkinCompare, type BrandSkin } from "@/components/case-study/cs-brand-skin-compare"
+import { BankScreen, CsBrandSkinCompare } from "@/components/case-study/cs-brand-skin-compare"
 import { CsProvenance } from "@/components/case-study/cs-provenance"
 import { CsSummary } from "@/components/case-study/cs-summary"
 import { WorkFrame } from "@/components/sections/work/work-frame"
@@ -15,14 +15,8 @@ import {
   StudyOptions,
   StudyReflection,
 } from "@/components/study/study-blocks"
-import { partnerBankBanks, partnerBankLayers } from "@/lib/data/partnerbank"
+import { partnerBankBanks, partnerBankLayers, partnerBankSkins } from "@/lib/data/partnerbank"
 
-// Anonymised prospects: mockup palettes (DESIGN.md §2).
-const BRAND_SKINS: BrandSkin[] = [
-  { id: "north",    bank: "North Bank",     primary: "#E11D48", deep: "#9F1239", radius: "12px", fontLabel: "Onest",       fontStack: "var(--ff-sans), ui-sans-serif, system-ui, sans-serif" },
-  { id: "heritage", bank: "Heritage Trust", primary: "#8A6420", deep: "#6E4E12", radius: "4px",  fontLabel: "Serif",       fontStack: "\"Iowan Old Style\", Georgia, \"Times New Roman\", serif" },
-  { id: "verde",    bank: "Verde Bank",     primary: "#25785C", deep: "#1C5A45", radius: "18px", fontLabel: "System sans", fontStack: "ui-sans-serif, system-ui, -apple-system, sans-serif" },
-]
 
 const BANKS = partnerBankBanks.map((b) => ({ name: b.name.split(" ")[0], color: b.to }))
 
@@ -67,7 +61,7 @@ export default function Page() {
       <StudyOpening
         slug="white-label-rfp"
         label="The PartnerBank demo, in the North Bank skin"
-        picture={<BankScreen skin={BRAND_SKINS[0]} inset={false} />}
+        picture={<BankScreen skin={partnerBankSkins[0]} inset={false} />}
       />
 
       <div className="ledger ledger-offset pb-8 pt-16">
@@ -171,7 +165,7 @@ export default function Page() {
             <div className="-mx-[var(--gutter)] md:mx-0 md:[margin-inline:calc((100%-100vw)/2)]">
               <CinemaReel
                 label="The same banking screen in three brand skins"
-                items={BRAND_SKINS.map((s) => ({
+                items={partnerBankSkins.map((s) => ({
                   key: s.id,
                   label: `The banking screen in the ${s.bank} skin`,
                   node: (
@@ -186,7 +180,7 @@ export default function Page() {
         }
       >
         <StudyFigure caption="Drag the divider to compare. A coded recreation of the configured demo. Bank brands are anonymised; real prospect demos are confidential.">
-          <CsBrandSkinCompare base={BRAND_SKINS[0]} alternates={BRAND_SKINS.slice(1)} />
+          <CsBrandSkinCompare base={partnerBankSkins[0]} alternates={partnerBankSkins.slice(1)} />
         </StudyFigure>
       </StudyScene>
 
