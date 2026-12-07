@@ -154,3 +154,36 @@ test("an anchor link lands its section just below the nav", async ({ page }) => 
   expect(top).toBeGreaterThanOrEqual(0)
   expect(top).toBeLessThan(140)
 })
+
+// Opening or leaving a study keeps the frame morph and a quick fade; the ink
+// wipe is for moving between sections. nav-kind.tsx marks the former.
+const navKind = (page: Page) => page.evaluate(() => document.documentElement.dataset.nav)
+
+test.describe("which page changes wipe", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("opening a study is marked so it keeps the morph, and the mark clears", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("[data-work-deck] a[href^='/work/']").first().click()
+    expect(await navKind(page)).toBe("study")
+    await page.waitForURL(/\/work\//)
+    await page.waitForTimeout(900)
+    expect(await navKind(page)).toBeUndefined()
+  })
+
+  test("going back from a study is marked too", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("[data-work-deck] a[href^='/work/']").first().click()
+    await page.waitForURL(/\/work\//)
+    await page.waitForTimeout(1000)
+    await page.goBack()
+    await expect.poll(() => navKind(page), { timeout: 100 }).toBe("study")
+  })
+
+  test("section links are not marked", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("header a", { hasText: "Gallery" }).first().click()
+    expect(await navKind(page)).toBeUndefined()
+    await page.waitForURL(/\/gallery/)
+  })
+})
