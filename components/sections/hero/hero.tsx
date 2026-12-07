@@ -6,6 +6,7 @@ import { HeroField } from "./hero-field"
 import { GlassPlate } from "./glass-plate"
 import { TiltPane } from "./tilt-pane"
 import { HeroPhone } from "./hero-phone"
+import { HeroGather } from "./hero-gather"
 
 // The glass pane's reach past its content: it pads by what it extends into
 // the gutter, so the content keeps its place on the grid.
@@ -46,6 +47,7 @@ export default function Hero() {
             on past the portrait and intro and fades out into the next section. */}
         <div className="relative pb-[clamp(56px,7vw,112px)] pt-6 md:pt-10">
           <HeroField />
+          <HeroGather />
 
           {/* On a desktop the statement and the card share the left eight
               columns and the phone stands beside both, top to foot; below
