@@ -143,6 +143,12 @@ because it shows something: a case-study scene playing with the scroll, the
 work deck stacking, a state changing on hover or press. The hero runs a short
 rise in pure CSS on load and stays legible if the animation never runs.
 
+The hero statement gathers as you scroll: each line narrows on the width
+axis, 112 → 76, the first leading, over the stretch until its last line
+passes under the nav (`hero-gather.tsx`). Only the letterforms change; the
+lines never rewrap and the heading keeps its height. Desktop pointer only;
+phones, iPads, reduced motion and a low battery keep the set width.
+
 Moving between sections is the ink wipe, the site's one page transition: ink
 (#101010 in both themes) rises over the old page with a 2px ultramarine line
 leading it (260ms), then carries on up and off to uncover the new one
