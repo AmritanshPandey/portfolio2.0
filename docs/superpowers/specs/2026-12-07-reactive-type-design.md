@@ -11,7 +11,7 @@ At the top of the home page the statement "Product design for / complex systems 
 As you scroll the hero away, each line compresses toward narrow (`wdth` 76), as if the page were gathering it up. The first line leads and the other two follow a step behind. The lines stay where they are; only their letterforms narrow. Scrolling back up widens them again, so the effect is tied to scroll position, not played once.
 
 ## Goals
-- Scroll-linked width on the hero statement's three lines, from tablet width up (≥768px).
+- Scroll-linked width on the hero statement's three lines, on a desktop pointer (≥768px with a fine pointer; iPads stay still, as with the site's other ambient motion).
 - No text rewrap and no layout shift: the heading's height and every line's position stay fixed.
 
 ## Non-goals
@@ -37,9 +37,9 @@ As you scroll the hero away, each line compresses toward narrow (`wdth` 76), as 
 - **C. Both, on different headlines:** more effect, more work and more risk.
 
 ## Decided
-- Only the hero statement reacts, from 768px up.
+- Only the hero statement reacts, on a desktop pointer.
 - The width runs from 112 to 76.
-- Progress is 0 when the hero's top is at the top of the screen and 1 when the hero has scrolled 60% of its own height out of view.
+- Progress is 0 at the top of the page and 1 when the statement's last line has passed under the nav. (Revised while building: the hero includes the portrait card, so "60% of the hero" had the gather happen off screen.)
 - The lines are staggered: line n starts its change n × 0.1 later in progress, and each still reaches 76 by the end.
 - The heading's height must not change.
 

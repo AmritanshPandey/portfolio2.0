@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
 // The hero statement gathers as the hero scrolls away: each line narrows on
-// the width axis (112 → 76), the first leading. Tablet and desktop only;
+// the width axis (112 → 76), the first leading. Desktop pointer only;
 // still under reduced motion. (hero-gather.tsx, lib/hero-gather.ts)
 
 const widths = (page: Page) =>
@@ -55,6 +55,20 @@ test.describe("on a desktop", () => {
     expect(await widths(page)).toEqual([112, 112, 112])
   })
 
+  test("leaving the hero entirely and jumping back to the top leaves it wide", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForTimeout(800)
+    await page.evaluate(() => {
+      const hero = document.getElementById("hero")!
+      scrollTo(0, hero.offsetTop + hero.offsetHeight + 200)
+    })
+    await page.waitForTimeout(400)
+    expect(await page.$eval("#hero", (h) => h.getBoundingClientRect().bottom < 0)).toBe(true)
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.waitForTimeout(400)
+    expect(await widths(page)).toEqual([112, 112, 112])
+  })
+
   // A reload always starts at the top (the site restores scroll by hand);
   // arriving partway down is a link to a section below the hero.
   test("arriving partway down sets the width for where the page is", async ({ page }) => {
@@ -68,6 +82,8 @@ test.describe("on a desktop", () => {
     await page.goto("/")
     await page.waitForTimeout(800)
     await scrollToShare(page, 0.5)
+    // The gather is live before the window narrows.
+    expect((await widths(page))[0]).toBeLessThan(112)
     await page.setViewportSize({ width: 700, height: 900 })
     await page.waitForTimeout(400)
     expect(await widths(page)).toEqual([88, 88, 88])
