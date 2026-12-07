@@ -6,6 +6,7 @@ import { FooterGate } from "@/components/layout/footer/footer-gate"
 import { FancyCursor } from "@/components/shared/cursor"
 import { SettleObserver } from "@/components/shared/settle-observer"
 import { RulePluck } from "@/components/shared/rule-pluck"
+import { NavKind } from "@/components/shared/nav-kind"
 import { SettleGuard } from "@/components/shared/settle-guard"
 import { ScrollToHash } from "@/app/scroll-to-hash"
 import { Archivo, Martian_Mono } from "next/font/google"
@@ -118,6 +119,7 @@ export default function RootLayout({
 
             {/* Rules pluck like strings under a desktop pointer */}
             <RulePluck />
+            <NavKind />
 
             <a
               href="#main-content"
@@ -141,6 +143,10 @@ export default function RootLayout({
             <FooterGate>
               <Footer />
             </FooterGate>
+
+            {/* An empty screen-sized layer whose view-transition group is the
+                ink of the page wipe (globals.css); it never paints itself. */}
+            <div aria-hidden className="ink-wipe" />
 
             {analyticsEnabled && <Analytics />}
           </>

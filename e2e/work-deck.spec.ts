@@ -52,13 +52,14 @@ test.describe("on a desktop pointer", () => {
     const first = cards(page).first()
     await expect(first.locator("[data-work-picture]")).toHaveCount(1)
     await expect(page.locator("[data-work-placeholder]")).toHaveCount(0)
-    // The picture is scaled to the frame, not cut off by it.
+    // The picture is scaled to the frame, not cut off by it. Layout widths, so
+    // the deck's own draw-in zoom (work-deck-motion.tsx) is left out.
     const fit = await first.locator("[data-work-frame] .study-picture").evaluate((el) => {
-      const f = el.closest("[data-work-frame]")!.getBoundingClientRect()
-      const r = el.getBoundingClientRect()
-      return r.width <= f.width * 1.02
+      const frame = (el.closest("[data-work-frame]") as HTMLElement).offsetWidth
+      const scale = Number(getComputedStyle(el).scale)
+      return { picture: Math.round((el as HTMLElement).offsetWidth * scale), frame, scale }
     })
-    expect(fit).toBe(true)
+    expect(fit.picture, JSON.stringify(fit)).toBeLessThanOrEqual(fit.frame * 1.02)
     await expect(first.locator("a")).toHaveAttribute("href", "/work/white-label-rfp")
     await expect(first.locator("[data-work-frame='white-label-rfp']")).toHaveCount(1)
   })
