@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
 // Snappiness budgets: native scrolling, and motion that finishes quickly
 // enough that nobody waits on it.
@@ -86,16 +86,19 @@ for (const path of ["/", "/work/citizen-safety"]) {
   })
 }
 
-test("page changes cross-fade in a quarter of a second or less", async ({ page }) => {
-  await page.goto("/")
-  const durations = await page.evaluate(() => {
-    const found: string[] = []
+// Every view-transition rule's duration and delay, and the overlay's colour
+// (the ink the wipe is made of).
+async function transitionRules(page: Page) {
+  return page.evaluate(() => {
+    const timings: { duration: string; delay: string }[] = []
+    let ink = ""
     const walk = (rules: CSSRuleList) => {
       for (const rule of Array.from(rules)) {
         if ("cssRules" in rule && (rule as CSSGroupingRule).cssRules) walk((rule as CSSGroupingRule).cssRules)
-        if (rule instanceof CSSStyleRule && rule.selectorText.includes("::view-transition-")) {
-          const d = rule.style.animationDuration
-          if (d) found.push(d)
+        if (!(rule instanceof CSSStyleRule)) continue
+        if (rule.selectorText.trim() === "::view-transition" && rule.style.backgroundColor) ink = rule.style.backgroundColor
+        if (rule.selectorText.includes("::view-transition-") && rule.style.animationDuration) {
+          timings.push({ duration: rule.style.animationDuration, delay: rule.style.animationDelay || "0s" })
         }
       }
     }
@@ -104,18 +107,29 @@ test("page changes cross-fade in a quarter of a second or less", async ({ page }
         walk(sheet.cssRules)
       } catch {}
     }
-    return found
+    return { timings, ink }
   })
-  // "auto" is the reduced-motion rule switching the animation off; anything
-  // else must be a plain duration within budget.
-  const timed = durations.filter((d) => d !== "auto")
-  expect(timed.length).toBeGreaterThan(0)
-  for (const d of timed) {
-    const match = /^([\d.]+)(ms|s)$/.exec(d)
-    expect(match, `view-transition duration "${d}"`).not.toBeNull()
-    const ms = parseFloat(match![1]) * (match![2] === "s" ? 1000 : 1)
-    expect(ms).toBeLessThanOrEqual(250)
-  }
+}
+
+const toMs = (d: string) => {
+  const match = /^([\d.]+)(ms|s)$/.exec(d)
+  expect(match, `view-transition time "${d}"`).not.toBeNull()
+  return parseFloat(match![1]) * (match![2] === "s" ? 1000 : 1)
+}
+
+for (const colorScheme of ["light", "dark"] as const) test.describe(colorScheme, () => {
+  test.use({ colorScheme })
+  test("page transitions finish within 0.7s, and the wipe is ink", async ({ page }) => {
+    await page.goto("/")
+    const { timings, ink } = await transitionRules(page)
+    // "auto" is the reduced-motion rule switching the animation off; anything
+    // else must finish, delay included, within the budget.
+    const timed = timings.filter((t) => t.duration !== "auto")
+    expect(timed.length).toBeGreaterThan(0)
+    for (const t of timed) expect(toMs(t.duration) + toMs(t.delay)).toBeLessThanOrEqual(700)
+    // The same near-black in both themes: no light flash in dark mode.
+    expect(ink).toBe("rgb(16, 16, 16)")
+  })
 })
 
 test("scrolling straight after load is never pulled back to the top", async ({ page }) => {

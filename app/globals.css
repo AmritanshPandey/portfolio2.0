@@ -1559,30 +1559,71 @@
 }
 .ledger-loading { animation: ledger-run 1.4s var(--ease-in-out) infinite; }
 
-/* Page transitions: a quick cross-dissolve. The old page gets out of the way
-   fast; the new one arrives a beat slower. */
+/* Page transitions: the ink wipe. Moving between sections, ink rises from
+   the bottom edge over the old page (260ms), then carries on up and off,
+   uncovering the new one (320ms). The ink is the transition overlay's own
+   background, the same near-black in both themes (no light flash in dark
+   mode); each page snapshot is clipped away or in, bottom to top, so only
+   clip-path moves. A 2px ultramarine line leads the ink. The nav holds
+   still above it (below). Opening or leaving a study is marked
+   html[data-nav="study"] (nav-kind.tsx) and keeps the quick fade, so the
+   study frame's morph plays on its own. */
+@keyframes ink-cover {
+  from { clip-path: inset(0 0 0 0); }
+  to   { clip-path: inset(0 0 100% 0); }
+}
+@keyframes ink-reveal {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+::view-transition {
+  background: #101010;
+}
+::view-transition-old(root),
+::view-transition-old(.page-swap) {
+  animation: ink-cover 260ms var(--ease-out) both;
+}
+::view-transition-new(root),
+::view-transition-new(.page-swap) {
+  animation: ink-reveal 320ms var(--ease-settle) 260ms both;
+}
+/* The leading edge: the line rides the bottom of the shrinking old page,
+   then the top of the growing new one. */
 ::view-transition-old(root) {
-  animation-duration: 140ms;
-  animation-timing-function: var(--ease-out);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 ::view-transition-new(root) {
-  animation-duration: 220ms;
-  animation-timing-function: var(--ease-settle);
+  box-shadow: inset 0 2px 0 var(--accent);
 }
-
-/* The page itself swaps in place on a route change: the old page drops out
-   at once and the new one fades in where it lands. Animating its box would
-   slide the whole page from the old scroll position. */
-@keyframes page-swap-in {
-  from { opacity: 0; }
-}
+/* The page swaps in place: animating its box would slide the whole page
+   from the old scroll position. */
 ::view-transition-group(.page-swap) {
   animation: none;
 }
-::view-transition-old(.page-swap) {
+
+/* Into or out of a study: a quick cross-dissolve, as before the wipe. The
+   old page drops out at once and the new one fades in where it lands. */
+@keyframes page-swap-in {
+  from { opacity: 0; }
+}
+@keyframes page-swap-out {
+  to { opacity: 0; }
+}
+html[data-nav="study"]::view-transition {
+  background: none;
+}
+html[data-nav="study"]::view-transition-old(root) {
+  animation: page-swap-out 140ms var(--ease-out) both;
+  box-shadow: none;
+}
+html[data-nav="study"]::view-transition-new(root) {
+  animation: page-swap-in 220ms var(--ease-settle) both;
+  box-shadow: none;
+}
+html[data-nav="study"]::view-transition-old(.page-swap) {
   display: none;
 }
-::view-transition-new(.page-swap) {
+html[data-nav="study"]::view-transition-new(.page-swap) {
   animation: page-swap-in 240ms var(--ease-settle) both;
 }
 
