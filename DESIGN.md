@@ -143,6 +143,15 @@ because it shows something: a case-study scene playing with the scroll, the
 work deck stacking, a state changing on hover or press. The hero runs a short
 rise in pure CSS on load and stays legible if the animation never runs.
 
+Moving between sections is the ink wipe, the site's one page transition: ink
+(#101010 in both themes) rises over the old page with a 2px ultramarine line
+leading it (260ms), then carries on up and off to uncover the new one
+(320ms). Opening or leaving a study keeps the study frame's morph with a
+quick fade instead (`nav-kind.tsx` marks those). Reduced motion swaps pages
+instantly. Nothing else may start a view transition: no Suspense or
+`next/dynamic` under the root layout. Page transitions finish within 0.7s
+(`e2e/motion.spec.ts`).
+
 Arrows (↗) mean the link leaves the site: another site, an email, a file.
 Links within the site carry none; they answer hover by underlining or turning
 ultramarine. A small mono label sits above a heading only when it carries
