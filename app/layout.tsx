@@ -144,6 +144,10 @@ export default function RootLayout({
               <Footer />
             </FooterGate>
 
+            {/* An empty screen-sized layer whose view-transition group is the
+                ink of the page wipe (globals.css); it never paints itself. */}
+            <div aria-hidden className="ink-wipe" />
+
             {analyticsEnabled && <Analytics />}
           </>
         </ThemeProvider>

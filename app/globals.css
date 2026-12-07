@@ -1559,71 +1559,86 @@
 }
 .ledger-loading { animation: ledger-run 1.4s var(--ease-in-out) infinite; }
 
-/* Page transitions: the ink wipe. Moving between sections, ink rises from
-   the bottom edge over the old page (260ms), then carries on up and off,
-   uncovering the new one (320ms). The ink is the transition overlay's own
-   background, the same near-black in both themes (no light flash in dark
-   mode); each page snapshot is clipped away or in, bottom to top, so only
-   clip-path moves. A 2px ultramarine line leads the ink. The nav holds
-   still above it (below). Opening or leaving a study is marked
-   html[data-nav="study"] (nav-kind.tsx) and keeps the quick fade, so the
-   study frame's morph plays on its own. */
-@keyframes ink-cover {
-  from { clip-path: inset(0 0 0 0); }
-  to   { clip-path: inset(0 0 100% 0); }
+/* Page transitions: the ink wipe. Moving between sections, a screen-sized
+   panel of ink (#101010 in both themes: no light flash in dark mode) rises
+   from below the screen over the old page (260ms), then carries on up and
+   off, uncovering the new one (320ms). A 2px ultramarine line rides each
+   edge, so the rising and lifting edges lead. Only the panel moves, by
+   transform; the page itself is one screen-sized snapshot (root) that
+   simply swaps old for new while the ink covers it, so a visitor scrolled
+   down sees nothing jump. The panel is the transition group of the empty
+   .ink-wipe layer in the layout. The nav holds still above it (below).
+   Opening or leaving a study is marked html[data-nav="study"]
+   (nav-kind.tsx): no ink, the page fades and the study frame's morph plays
+   on its own. */
+.ink-wipe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: ink-wipe;
 }
-@keyframes ink-reveal {
-  from { clip-path: inset(100% 0 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
+/* Section changes keep the page in root: the page's own name (React's
+   <ViewTransition default="page-swap">) would snapshot it at full height. */
+html:not([data-nav="study"]) #main-content > * {
+  view-transition-name: none !important;
 }
-::view-transition {
+@keyframes ink-sweep {
+  0%     { transform: translateY(100%); animation-timing-function: var(--ease-out); }
+  44.8%  { transform: translateY(0);    animation-timing-function: var(--ease-settle); }
+  100%   { transform: translateY(-100%); }
+}
+@keyframes ink-swap-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes ink-swap-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+::view-transition-group(ink-wipe) {
+  z-index: 1;
   background: #101010;
+  box-shadow: 0 -2px 0 var(--accent), 0 2px 0 var(--accent);
+  animation: ink-sweep 580ms linear both;
 }
-::view-transition-old(root),
-::view-transition-old(.page-swap) {
-  animation: ink-cover 260ms var(--ease-out) both;
+::view-transition-old(ink-wipe),
+::view-transition-new(ink-wipe) {
+  display: none;
 }
-::view-transition-new(root),
-::view-transition-new(.page-swap) {
-  animation: ink-reveal 320ms var(--ease-settle) 260ms both;
-}
-/* The leading edge: the line rides the bottom of the shrinking old page,
-   then the top of the growing new one. */
+/* Under the ink, the page swaps at the moment it is fully covered. */
 ::view-transition-old(root) {
-  box-shadow: inset 0 -2px 0 var(--accent);
+  animation: ink-swap-out 260ms steps(1, end) both;
 }
 ::view-transition-new(root) {
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-/* The page swaps in place: animating its box would slide the whole page
-   from the old scroll position. */
-::view-transition-group(.page-swap) {
-  animation: none;
+  animation: ink-swap-in 260ms steps(1, end) both;
 }
 
 /* Into or out of a study: a quick cross-dissolve, as before the wipe. The
-   old page drops out at once and the new one fades in where it lands. */
+   page keeps its own name and swaps in place (animating its box would slide
+   it from the old scroll position): the old page drops out at once and the
+   new one fades in where it lands. */
 @keyframes page-swap-in {
   from { opacity: 0; }
 }
 @keyframes page-swap-out {
   to { opacity: 0; }
 }
-html[data-nav="study"]::view-transition {
-  background: none;
+html[data-nav="study"]::view-transition-group(ink-wipe) {
+  display: none;
 }
 html[data-nav="study"]::view-transition-old(root) {
   animation: page-swap-out 140ms var(--ease-out) both;
-  box-shadow: none;
 }
 html[data-nav="study"]::view-transition-new(root) {
   animation: page-swap-in 220ms var(--ease-settle) both;
-  box-shadow: none;
 }
-html[data-nav="study"]::view-transition-old(.page-swap) {
+::view-transition-group(.page-swap) {
+  animation: none;
+}
+::view-transition-old(.page-swap) {
   display: none;
 }
-html[data-nav="study"]::view-transition-new(.page-swap) {
+::view-transition-new(.page-swap) {
   animation: page-swap-in 240ms var(--ease-settle) both;
 }
 
@@ -1632,6 +1647,7 @@ html[data-nav="study"]::view-transition-new(.page-swap) {
    snapshot covers it for the length of the transition. */
 ::view-transition-group(site-nav),
 ::view-transition-group(site-nav-bar) {
+  z-index: 2; /* above the ink */
   animation: none;
 }
 ::view-transition-old(site-nav),
@@ -1720,6 +1736,10 @@ html[data-nav="study"]::view-transition-new(.page-swap) {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+  /* No wipe: with nothing animating, the ink would sit over the screen. */
+  ::view-transition-group(ink-wipe) {
+    display: none !important;
   }
 
   .ledger-loading { animation: none !important; transform: none !important; }

@@ -4,33 +4,42 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
 
 const STUDY = /^\/work\/[^/]+\/?$/
-/** Longer than the slowest page transition (globals.css: 700ms ceiling). */
+/** After the route changes: longer than the slowest page transition (700ms). */
 const CLEAR_AFTER = 800
+/** If the route never changes (a failed or abandoned navigation). */
+const GIVE_UP_AFTER = 5000
 
 /**
  * Marks a navigation into or out of a study as <html data-nav="study">, so
  * globals.css plays the study frame's morph with a quick fade there instead
  * of the ink wipe every other route change gets. Set on the link click (or
  * Back/Forward) before the router starts its view transition, and cleared
- * once that is over; a new navigation restarts the clock.
+ * once the new route has landed and its transition is over, however long
+ * the route took to load.
  */
 export function NavKind() {
   const pathname = usePathname()
   // The page being left, for Back/Forward (location already shows the next).
   const current = useRef(pathname)
+  const timer = useRef<number | undefined>(undefined)
+
+  const clearIn = (ms: number) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => delete document.documentElement.dataset.nav, ms)
+  }
+
   useEffect(() => {
     current.current = pathname
+    if (document.documentElement.dataset.nav) clearIn(CLEAR_AFTER)
   }, [pathname])
 
   useEffect(() => {
     const root = document.documentElement
-    let timer: number | undefined
 
     const mark = (from: string, to: string) => {
       if (!STUDY.test(from) && !STUDY.test(to)) return
       root.dataset.nav = "study"
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => delete root.dataset.nav, CLEAR_AFTER)
+      clearIn(GIVE_UP_AFTER)
     }
 
     const onClick = (event: MouseEvent) => {
@@ -48,7 +57,7 @@ export function NavKind() {
     return () => {
       document.removeEventListener("click", onClick, true)
       window.removeEventListener("popstate", onPopState)
-      window.clearTimeout(timer)
+      window.clearTimeout(timer.current)
     }
   }, [])
 

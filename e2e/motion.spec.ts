@@ -86,8 +86,8 @@ for (const path of ["/", "/work/citizen-safety"]) {
   })
 }
 
-// Every view-transition rule's duration and delay, and the overlay's colour
-// (the ink the wipe is made of).
+// Every view-transition rule's duration and delay, and the ink panel's
+// colour (the wipe's moving layer).
 async function transitionRules(page: Page) {
   return page.evaluate(() => {
     const timings: { duration: string; delay: string }[] = []
@@ -96,7 +96,7 @@ async function transitionRules(page: Page) {
       for (const rule of Array.from(rules)) {
         if ("cssRules" in rule && (rule as CSSGroupingRule).cssRules) walk((rule as CSSGroupingRule).cssRules)
         if (!(rule instanceof CSSStyleRule)) continue
-        if (rule.selectorText.trim() === "::view-transition" && rule.style.backgroundColor) ink = rule.style.backgroundColor
+        if (rule.selectorText.trim() === "::view-transition-group(ink-wipe)" && rule.style.backgroundColor) ink = rule.style.backgroundColor
         if (rule.selectorText.includes("::view-transition-") && rule.style.animationDuration) {
           timings.push({ duration: rule.style.animationDuration, delay: rule.style.animationDelay || "0s" })
         }
@@ -171,6 +171,21 @@ test.describe("which page changes wipe", () => {
     expect(await navKind(page)).toBeUndefined()
   })
 
+  test("on a slow connection the mark holds until the study arrives", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForTimeout(800)
+    // Hold every request for the study's data for 1.5s.
+    await page.route(/\/work\/white-label-rfp/, async (route) => {
+      await new Promise((r) => setTimeout(r, 1500))
+      await route.continue()
+    })
+    await page.locator("[data-work-deck] a[href='/work/white-label-rfp']").first().click()
+    await page.waitForTimeout(1200)
+    expect(await navKind(page)).toBe("study")
+    await page.waitForURL(/\/work\//)
+    await expect.poll(() => navKind(page), { timeout: 2000 }).toBeUndefined()
+  })
+
   test("going back from a study is marked too", async ({ page }) => {
     await page.goto("/")
     await page.locator("[data-work-deck] a[href^='/work/']").first().click()
@@ -178,6 +193,44 @@ test.describe("which page changes wipe", () => {
     await page.waitForTimeout(1000)
     await page.goBack()
     await expect.poll(() => navKind(page), { timeout: 100 }).toBe("study")
+  })
+
+  // The wipe as seen: paused at moments in the transition, the ink layer is
+  // a screen-sized panel below the screen, then covering it, then lifting
+  // off the top; and the page itself is one screen-sized snapshot (root),
+  // so a visitor scrolled down sees no jump before the ink arrives.
+  test("from partway down, the ink rises over the screen, then lifts off it", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "reads view-transition animations through document.getAnimations()")
+    await page.goto("/")
+    await page.waitForTimeout(800)
+    await page.evaluate(() => scrollTo(0, 1500))
+    await page.waitForTimeout(400)
+    await page.locator("header a", { hasText: "Gallery" }).first().click()
+    await page.waitForFunction(() =>
+      document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.includes("ink-wipe")),
+    )
+    const at = (ms: number) =>
+      page.evaluate((ms) => {
+        const vt = document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement)
+        for (const a of vt) {
+          a.pause()
+          a.currentTime = ms
+        }
+        const m = new DOMMatrix(getComputedStyle(document.documentElement, "::view-transition-group(ink-wipe)").transform)
+        const names = vt.map((a) => /\(([^)]+)\)/.exec((a.effect as KeyframeEffect).pseudoElement!)![1])
+        return { y: m.m42 / innerHeight, names: [...new Set(names)] }
+      }, ms)
+    const start = await at(0)
+    expect(start.y).toBeGreaterThan(0.95)
+    const rising = await at(130)
+    expect(rising.y).toBeGreaterThan(0.05)
+    expect(rising.y).toBeLessThan(0.95)
+    expect((await at(260)).y).toBeCloseTo(0, 1)
+    const lifting = await at(420)
+    expect(lifting.y).toBeLessThan(-0.05)
+    expect(lifting.y).toBeGreaterThan(-0.95)
+    // Only screen-sized layers take part: no page-tall snapshot to jump.
+    for (const n of start.names) expect(["root", "ink-wipe", "site-nav", "site-nav-bar"]).toContain(n)
   })
 
   test("section links are not marked", async ({ page }) => {
