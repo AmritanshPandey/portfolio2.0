@@ -122,11 +122,18 @@ export function HeroPhone() {
     const start = async () => {
       // Hidden below a desktop width: don't fetch what nobody sees.
       if (!stage.getClientRects().length) return
-      if (!document.createElement("canvas").getContext("webgl2")) return setNoGl(true)
+      // No throwaway context to test for WebGL2: the first context on a page
+      // costs ~150ms of main thread. Make the real one and fall back if it fails.
+      if (!("WebGL2RenderingContext" in window)) return setNoGl(true)
       const THREE = await loadDeviceKit()
       if (disposed) return
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      let renderer: import("three").WebGLRenderer
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      } catch {
+        return setNoGl(true)
+      }
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
       renderer.setClearColor(0x000000, 0)
       renderer.toneMapping = THREE.ACESFilmicToneMapping

@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     ],
   },
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // SOURCEMAPS=1 for profiling builds: the snapshots/ profilers map timings
+  // back to source with them. Off for real builds.
+  productionBrowserSourceMaps: process.env.SOURCEMAPS === "1",
   // AVIF first: the photos come out noticeably smaller than WebP at the same
   // quality, and browsers without it still get WebP.
   images: {

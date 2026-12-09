@@ -68,8 +68,9 @@ export function FoldPhone({
     let teardown: (() => void) | null = null
 
     const start = async () => {
-      const probe = document.createElement("canvas")
-      if (!probe.getContext("webgl2")) {
+      // No throwaway context to test for WebGL2 (the first one costs ~150ms):
+      // make the real one below and fail if it can't be made.
+      if (!("WebGL2RenderingContext" in window)) {
         setStatus("failed")
         return
       }
@@ -79,7 +80,13 @@ export function FoldPhone({
       const scene = new THREE.Scene()
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 250)
       camera.position.set(0, 0, 40)
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      let renderer: import("three").WebGLRenderer
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      } catch {
+        setStatus("failed")
+        return
+      }
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
       renderer.setClearColor(0x000000, 0)
       renderer.toneMapping = THREE.ACESFilmicToneMapping

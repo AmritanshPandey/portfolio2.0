@@ -87,7 +87,8 @@ export default function Hero() {
                             src="/assets/images/pic.webp"
                             alt="Amritansh Pandey"
                             fill
-                            priority
+                            preload
+                            fetchPriority="high"
                             sizes="(max-width: 639px) 42vw, (max-width: 1023px) 24vw, 20vw"
                             className="object-cover sm:object-[50%_30%]"
                           />

@@ -192,12 +192,15 @@ function PrimaryNavItem({
   closeMenu,
   className,
   labelRef,
+  prefetch = true,
 }: {
   item: NavLink
   isActive: boolean
   setActiveImmediate: (id: string) => void
   closeMenu?: () => void
   className?: string
+  /** False holds back the on-screen prefetch (a hover still prefetches). */
+  prefetch?: boolean
   /** Lets the desktop nav measure this label for its gliding underline. */
   labelRef?: (el: HTMLSpanElement | null) => void
 }) {
@@ -237,6 +240,7 @@ function PrimaryNavItem({
   return (
     <Link
       href={item.href}
+      prefetch={prefetch ? undefined : false}
       onClick={handleClick}
       aria-current={isActive ? "true" : undefined}
       aria-label={Icon ? item.label : undefined}
@@ -573,6 +577,9 @@ export default function Navbar() {
                       setOpen(false)
                     }}
                     closeMenu={() => setOpen(false)}
+                    // The closed menu is only invisible, so its links count
+                    // as on screen: prefetch once it opens, not on every load.
+                    prefetch={open}
                     className="h-auto w-full justify-start border-b border-border !px-0 py-3 text-[2rem] font-[750] tracking-[-0.03em] [font-variation-settings:'wdth'_112]"
                   />
                 ))}
@@ -587,6 +594,9 @@ export default function Navbar() {
                       setOpen(false)
                     }}
                     closeMenu={() => setOpen(false)}
+                    // The closed menu is only invisible, so its links count
+                    // as on screen: prefetch once it opens, not on every load.
+                    prefetch={open}
                     className="h-auto w-full justify-start border-b border-border !px-0 py-3 text-[2rem] font-[750] tracking-[-0.03em] [font-variation-settings:'wdth'_112]"
                   />
                 ))}

@@ -117,11 +117,18 @@ function DeviceCanvas({ kind, screen, drive }: { kind: "macbook" | "iphone"; scr
     let teardown: (() => void) | null = null
 
     const start = async () => {
-      if (!document.createElement("canvas").getContext("webgl2")) return
+      // No throwaway context to test for WebGL2 (the first one costs ~150ms):
+      // make the real one and stop if it fails.
+      if (!("WebGL2RenderingContext" in window)) return
       const THREE = await loadDeviceKit()
       if (disposed) return
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      let renderer: import("three").WebGLRenderer
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      } catch {
+        return
+      }
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
       renderer.setClearColor(0x000000, 0)
       renderer.toneMapping = THREE.ACESFilmicToneMapping
