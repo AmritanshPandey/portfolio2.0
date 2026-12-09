@@ -104,7 +104,7 @@ export function ConstellationNetwork({
 
     const probe = document.createElement("canvas")
     probe.width = probe.height = 1
-    const pctx = probe.getContext("2d")
+    const pctx = probe.getContext("2d", { willReadFrequently: true })
     const toRGB = (value: string) => {
       if (!pctx) return [115, 115, 115] as const
       pctx.clearRect(0, 0, 1, 1)

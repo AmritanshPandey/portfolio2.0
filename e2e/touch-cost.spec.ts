@@ -22,6 +22,28 @@ test.describe("on a touch phone", () => {
     expect(plate).toBe("none")
     expect(await page.locator("[data-cursor-layers]").evaluate((el) => getComputedStyle(el).display)).toBe("none")
   })
+
+  // The closed menu is only invisible, so its links count as on screen; it
+  // used to prefetch the Gallery and Lab (and their scripts) on every load.
+  test("the closed menu prefetches nothing; opening it does", async ({ page }) => {
+    const prefetched = new Set<string>()
+    page.on("request", (r) => {
+      const path = new URL(r.url()).pathname
+      if (r.headers()["next-router-prefetch"] && path !== "/") prefetched.add(path)
+    })
+    await page.goto("/")
+    await page.waitForLoadState("load")
+    await page.waitForTimeout(1500)
+    expect([...prefetched]).toEqual([])
+
+    await page.getByRole("button", { name: "Open navigation menu" }).click()
+    await expect.poll(() => [...prefetched].sort(), { timeout: 5000 }).toEqual(["/gallery", "/playground"])
+  })
+
+  test("the portrait is fetched first", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.locator('#hero img[alt="Amritansh Pandey"]')).toHaveAttribute("fetchpriority", "high")
+  })
 })
 
 test("on a desktop pointer the glass still blurs and the cursor is drawn", async ({ page }) => {

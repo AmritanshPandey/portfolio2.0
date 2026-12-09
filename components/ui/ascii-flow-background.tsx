@@ -110,7 +110,7 @@ export function AsciiFlowBackground({
     // interpolate base → accent per cell and render reliably across browsers.
     const probe = document.createElement("canvas")
     probe.width = probe.height = 1
-    const pctx = probe.getContext("2d")
+    const pctx = probe.getContext("2d", { willReadFrequently: true })
     type RGBA = { r: number; g: number; b: number; a: number }
     const toRGBA = (value: string): RGBA => {
       if (!pctx) return { r: 115, g: 115, b: 115, a: 1 }
@@ -193,7 +193,7 @@ export function AsciiFlowBackground({
       const off = document.createElement("canvas")
       off.width = cols
       off.height = rows
-      const octx = off.getContext("2d")
+      const octx = off.getContext("2d", { willReadFrequently: true })
       if (!octx) return
       // cover-fit the image into the grid
       const scale = Math.max(cols / img.naturalWidth, rows / img.naturalHeight)

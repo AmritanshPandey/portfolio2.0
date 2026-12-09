@@ -68,7 +68,7 @@ export function DottedGlowBackground({
     // canvas fillStyle renders it reliably across browsers.
     const probe = document.createElement("canvas")
     probe.width = probe.height = 1
-    const pctx = probe.getContext("2d")
+    const pctx = probe.getContext("2d", { willReadFrequently: true })
     const toRGBA = (value: string) => {
       if (!pctx) return value
       pctx.clearRect(0, 0, 1, 1)
