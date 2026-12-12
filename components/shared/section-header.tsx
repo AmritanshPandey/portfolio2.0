@@ -14,6 +14,9 @@ interface SectionHeaderProps {
   animated?: boolean
   /** Accepted for caller compatibility; gradient emphasis is retired. */
   accentIndex?: number
+  /** In a side column (Section layout="aside"): the intro sits under the
+   *  title, from lg up as well as below it. */
+  aside?: boolean
 }
 
 /**
@@ -27,6 +30,7 @@ export function SectionHeader({
   variant = "default",
   as: Tag = "h2",
   animated = true,
+  aside = false,
 }: SectionHeaderProps) {
   const quiet = variant === "quiet"
   const settle = animated ? { "data-settle": "" } : {}
@@ -43,7 +47,9 @@ export function SectionHeader({
             ? "md:col-span-7 text-[clamp(1.75rem,3.2vw,3rem)] font-[750] leading-[0.98] tracking-[-0.03em] [font-variation-settings:'wdth'_110]"
             : variant === "hero"
               ? "type-page-title md:col-span-9"
-              : "type-section-title md:col-span-8",
+              : aside
+                ? "type-section-title md:col-span-8 lg:col-span-12"
+                : "type-section-title md:col-span-8",
         )}
       >
         {title}
@@ -55,6 +61,7 @@ export function SectionHeader({
           style={{ ["--i" as string]: 1 }}
           className={clsx(
             "type-section-intro col-span-12 text-muted-foreground md:col-span-4 md:col-start-9 md:pt-2",
+            aside && "lg:col-span-12 lg:col-start-1 lg:pt-0",
           )}
         >
           {description}

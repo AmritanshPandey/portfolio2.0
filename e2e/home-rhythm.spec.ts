@@ -72,3 +72,69 @@ test.describe("on a phone", () => {
     expect(await oneLine(page, "#approach h2")).toBe(true)
   })
 })
+
+// Insights: on a desktop its header holds in a side column while the essays
+// pass; the list starts off-centre, clear of it. Phones keep the stack.
+
+/** The right edge of the Insights heading's text, and the list's left edge. */
+const clearance = (page: Page) =>
+  page.evaluate(() => {
+    const h = document.querySelector("#insights h2")!
+    const range = document.createRange()
+    range.selectNodeContents(h)
+    const text = range.getBoundingClientRect()
+    const desc = document.querySelector("#insights h2 + p")?.getBoundingClientRect()
+    const list = document.querySelector("#insights .work-index")!.getBoundingClientRect()
+    return { textRight: Math.max(text.right, desc?.right ?? 0), listLeft: list.left }
+  })
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 },
+]) {
+  test.describe(`at ${size.width}×${size.height}`, () => {
+    test.use({ viewport: size })
+
+    test("the list starts off-centre, clear of the title", async ({ page }) => {
+      await page.goto("/")
+      await page.locator("#insights").scrollIntoViewIfNeeded()
+      const { textRight, listLeft } = await clearance(page)
+      expect(listLeft).toBeGreaterThan(size.width * 0.3)
+      expect(textRight).toBeLessThanOrEqual(listLeft)
+    })
+  })
+}
+
+test.describe("insights on a desktop", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("the insights title stays while the essays pass", async ({ page }) => {
+    await page.goto("/")
+    await page.evaluate(() => {
+      const top = document.getElementById("insights")!.getBoundingClientRect().top + scrollY
+      window.scrollTo(0, top + 200)
+    })
+    await page.waitForTimeout(300)
+    const { top, nav } = await page.evaluate(() => ({
+      top: document.querySelector("#insights h2")!.getBoundingClientRect().top,
+      nav: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 64,
+    }))
+    expect(top).toBeGreaterThanOrEqual(nav)
+    expect(top).toBeLessThanOrEqual(nav + 80)
+  })
+})
+
+test.describe("insights on a phone", () => {
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
+
+  test("on a phone the header sits above the list", async ({ page }) => {
+    await page.goto("/")
+    const [h, list] = await Promise.all([
+      page.locator("#insights h2").boundingBox(),
+      page.locator("#insights .work-index").boundingBox(),
+    ])
+    expect(h!.y + h!.height).toBeLessThan(list!.y)
+  })
+})
