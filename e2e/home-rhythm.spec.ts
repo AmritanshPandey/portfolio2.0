@@ -38,7 +38,7 @@ test.describe("on a desktop", () => {
     await expect
       .poll(
         () =>
-          page.locator("#approach canvas").first().evaluate((c: HTMLCanvasElement) => {
+          page.locator("#approach .ledger canvas").first().evaluate((c: HTMLCanvasElement) => {
             const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data
             let sum = 0
             let n = 0
@@ -68,7 +68,7 @@ test.describe("on a desktop", () => {
             const range = document.createRange()
             range.selectNodeContents(h)
             const word = range.getBoundingClientRect()
-            const c = document.querySelector<HTMLCanvasElement>("#approach canvas")!
+            const c = document.querySelector<HTMLCanvasElement>("#approach .ledger canvas")!
             const box = c.getBoundingClientRect()
             const sx = c.width / box.width
             const sy = c.height / box.height
