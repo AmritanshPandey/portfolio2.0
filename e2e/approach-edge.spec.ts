@@ -5,7 +5,11 @@ import { devices, expect, test, type Page } from "@playwright/test"
 
 type Side = "top" | "bottom"
 const strip = (page: Page, side: Side) => page.locator(`#approach [data-ink-edge="${side}"]`)
-const progress = async (page: Page, side: Side) => Number(await strip(page, side).getAttribute("data-progress"))
+// NaN until the strip has drawn, so no assertion can pass on an empty canvas.
+const progress = async (page: Page, side: Side) => {
+  const v = await strip(page, side).getAttribute("data-progress")
+  return v === null ? NaN : Number(v)
+}
 
 /** Scroll so the band's top (or foot) sits at `fraction` of the viewport's height. */
 async function placeEdge(page: Page, side: Side, fraction: number) {
@@ -21,19 +25,29 @@ async function placeEdge(page: Page, side: Side, fraction: number) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
 }
 
-/** The share of the strip's canvas pixels close to `rgb`. */
-const share = (page: Page, side: Side, rgb: [number, number, number]) =>
+/** The share of the strip's canvas pixels within `tol` (summed) of `rgb`. */
+const share = (page: Page, side: Side, rgb: [number, number, number], tol = 30) =>
   strip(page, side)
     .locator("canvas")
-    .evaluate((c: HTMLCanvasElement, rgb) => {
+    .evaluate((c: HTMLCanvasElement, [rgb, tol]) => {
       const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data
       let n = 0
       for (let i = 0; i < d.length; i += 4)
-        if (Math.abs(d[i] - rgb[0]) + Math.abs(d[i + 1] - rgb[1]) + Math.abs(d[i + 2] - rgb[2]) < 30) n++
+        if (d[i + 3] > 200 && Math.abs(d[i] - rgb[0]) + Math.abs(d[i + 1] - rgb[1]) + Math.abs(d[i + 2] - rgb[2]) < tol) n++
       return n / (d.length / 4)
-    }, rgb)
+    }, [rgb, tol] as const)
 
 const INK: [number, number, number] = [16, 16, 16]
+const PAPER: [number, number, number] = [242, 240, 235]
+const DARK_INK: [number, number, number] = [26, 26, 25]
+const DARK_PAPER: [number, number, number] = [16, 16, 16]
+
+/** The dark colours, told apart from each other and from the light ones. */
+async function expectDarkColours(page: Page) {
+  expect(await share(page, "top", PAPER, 6)).toBeLessThan(0.01)
+  expect(await share(page, "top", DARK_INK, 6)).toBeGreaterThan(0.3)
+  expect(await share(page, "top", DARK_PAPER, 6)).toBeGreaterThan(0.1)
+}
 
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
@@ -51,6 +65,7 @@ test.describe("on a desktop", () => {
     await page.goto("/")
     await placeEdge(page, "top", 1)
     await expect.poll(() => progress(page, "top")).toBeLessThan(0.1)
+    expect(await share(page, "top", PAPER)).toBeGreaterThan(0.85)
     expect(await share(page, "top", INK)).toBeLessThan(0.1)
   })
 
@@ -92,16 +107,65 @@ test.describe("on a desktop", () => {
     await expect(page.locator("html")).toHaveClass(/\bdark\b/)
     await placeEdge(page, "top", 0.33)
     await expect.poll(() => progress(page, "top")).toBe(1)
-    expect(await share(page, "top", [26, 26, 25])).toBeGreaterThan(0.3)
-    expect(await share(page, "top", [16, 16, 16])).toBeGreaterThan(0.1)
+    await expectDarkColours(page)
   })
 
-  test("hash link lands under the nav", async ({ page }) => {
+  test("switching theme on screen redraws in the new colours", async ({ page }) => {
+    await page.goto("/")
+    await placeEdge(page, "top", 0.33)
+    await expect.poll(() => progress(page, "top")).toBe(1)
+    expect(await share(page, "top", PAPER, 6)).toBeGreaterThan(0.2)
+    await page.getByRole("button", { name: /switch to dark/i }).first().click()
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+    await expect.poll(() => share(page, "top", PAPER, 6)).toBeLessThan(0.01)
+    await expectDarkColours(page)
+  })
+
+  test("a resize never paints an empty strip", async ({ page }) => {
+    await page.goto("/")
+    await placeEdge(page, "top", 0.6)
+    await expect.poll(() => progress(page, "top")).toBeGreaterThan(0)
+    // Registered after the component's observer, so it reads the canvas as
+    // the frame that follows the resize would paint it.
+    await page.evaluate(() => {
+      const strip = document.querySelector('#approach [data-ink-edge="top"]')!
+      const c = strip.querySelector("canvas")!
+      const w = window as unknown as { blank: number }
+      w.blank = 0
+      new ResizeObserver(() => {
+        if (c.getContext("2d")!.getImageData(0, 0, 1, 1).data[3] === 0) w.blank++
+      }).observe(strip)
+    })
+    for (const width of [1300, 1100, 900]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    }
+    expect(await page.evaluate(() => (window as unknown as { blank: number }).blank)).toBe(0)
+  })
+
+  test("the strips sit inside the band, clear of its neighbours", async ({ page }) => {
+    await page.goto("/")
+    const box = (sel: string) => page.locator(sel).first().evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return { top: r.top + scrollY, bottom: r.bottom + scrollY }
+    })
+    const band = await box("#approach")
+    const top = await box('#approach [data-ink-edge="top"]')
+    const foot = await box('#approach [data-ink-edge="bottom"]')
+    const before = await box("#explorations")
+    const after = await box("#insights")
+    expect(Math.abs(top.top - band.top)).toBeLessThan(1)
+    expect(Math.abs(foot.bottom - band.bottom)).toBeLessThan(1)
+    expect(before.bottom).toBeLessThanOrEqual(top.top + 1)
+    expect(after.top).toBeGreaterThanOrEqual(foot.bottom - 1)
+  })
+
+  test("hash link lands on the strip, under the nav", async ({ page }) => {
     await page.goto("/#approach")
-    await page.waitForTimeout(400)
-    const rule = await page.locator("#approach .rule-ink").first().evaluate((el) => el.getBoundingClientRect().top)
-    expect(rule).toBeGreaterThan(64)
-    expect(rule).toBeLessThan(900)
+    await expect.poll(() => progress(page, "top")).toBe(1)
+    const top = await strip(page, "top").evaluate((el) => el.getBoundingClientRect().top)
+    expect(top).toBeGreaterThan(40)
+    expect(top).toBeLessThan(140)
   })
 })
 

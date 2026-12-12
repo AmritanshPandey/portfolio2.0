@@ -934,8 +934,6 @@
   }
 }
 
-/* Approach's heading: the home page's one oversized word, set like the hero
-   statement, set across the sheet on the ink band. One line always. */
 /* The ink band's cell edges: strips of its own padding, drawn on a canvas.
    Before the canvas draws, the top strip shows the page's paper, so the band
    starts on a straight edge rather than flashing ink. */
@@ -953,6 +951,8 @@
   bottom: 0;
 }
 
+/* Approach's heading: the home page's one oversized word, set like the hero
+   statement, set across the sheet on the ink band. One line always. */
 .approach-word {
   font-family: var(--font-display);
   font-weight: 800;

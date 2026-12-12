@@ -17,7 +17,7 @@ The owner pointed at cnsl404.com, where a light section gives way to a dark one 
 
 - The edges stay inside the band (the added strips), so no neighbouring content is ever covered. Explorations ends right where the band starts.
 - DESIGN.md §5 bans scroll fade-ins for content. This moves a boundary, not content: no word waits on it.
-- Performance (CLAUDE.md): it listens to scroll only while a strip is within reach of the screen (IntersectionObserver), caches the strip's page position on resize, and redraws one canvas per edge only when progress changes. No new libraries.
+- Performance (CLAUDE.md): it listens to scroll only while a strip is within reach of the screen (IntersectionObserver), reads the strip's position once per frame, and redraws one canvas per edge only when progress changes. No new libraries.
 - Decorative: `aria-hidden`.
 - The footer and the other pages are unchanged. DESIGN.md §4 gets a line saying the home page's ink band opens and closes on a cell edge, and that it's the only one.
 

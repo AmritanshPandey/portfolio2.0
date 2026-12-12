@@ -17,7 +17,7 @@
 - Still frame (reduced motion or low battery, `useAmbientMode("anywhere") === "still"`): top at 1, bottom at 0.5.
 - Letters: the six Approach step titles, uppercase, Martian Mono (`--ff-mono`). No new copy.
 - Colours: paper = the page's background (`document.body`), ink = the band's background (the section's computed `background-color`). Dark theme works through the same reads.
-- Scroll listener only while a strip is within 400px of the screen (IntersectionObserver); strip's page offset cached on resize; redraw only when progress changes. No `transition-all`, no `next/dynamic`/Suspense, `aria-hidden`.
+- Scroll listener only while a strip is within 400px of the screen (IntersectionObserver); the strip's rect read once per frame after scroll (content above changes height after load, so a cached offset would go stale; measured: no forced layout); redraw only when progress changes. No `transition-all`, no `next/dynamic`/Suspense, `aria-hidden`.
 
 ## Review Focus
 

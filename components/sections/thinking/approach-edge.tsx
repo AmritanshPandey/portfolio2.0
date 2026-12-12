@@ -52,8 +52,9 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
     }
     const measure = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2)
-      w = strip.clientWidth
-      h = strip.clientHeight
+      const box = strip.getBoundingClientRect()
+      w = box.width
+      h = box.height
       cell = innerWidth < 768 ? 12 : 14
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
@@ -112,9 +113,11 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
     measure()
     schedule()
 
+    // Resizing the canvas clears it, and observers run after this frame's
+    // animation callbacks, so redraw here or the frame paints an empty strip.
     const ro = new ResizeObserver(() => {
       measure()
-      schedule()
+      draw(now())
     })
     ro.observe(strip)
     const mo = new MutationObserver(() => {
@@ -126,7 +129,8 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
     // Scroll is read only while the strip is near the screen.
     let listening = false
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1]
         const near = e.isIntersecting && mode === "live"
         if (near && !listening) {
           addEventListener("scroll", schedule, { passive: true })
