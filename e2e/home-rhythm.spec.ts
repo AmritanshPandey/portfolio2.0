@@ -1,0 +1,74 @@
+import { devices, expect, test, type Page } from "@playwright/test"
+
+// The home page's rhythm (docs/superpowers/specs/2026-12-09-home-rhythm-design.md):
+// Approach is the one ink band, with its word set huge; Insights holds its
+// header at the side while the essays pass; the rest stay quiet paper.
+
+const bg = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor)
+
+const fontSize = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+
+const oneLine = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => {
+    const size = parseFloat(getComputedStyle(el).fontSize)
+    return el.getBoundingClientRect().height < size * 1.3
+  })
+
+test.describe("on a desktop", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("approach is the ink band", async ({ page }) => {
+    await page.goto("/")
+    expect(await bg(page, "#approach")).toBe("rgb(16, 16, 16)")
+  })
+
+  test("the approach heading is the page's one oversized word", async ({ page }) => {
+    await page.goto("/")
+    const word = await fontSize(page, "#approach h2")
+    const title = await fontSize(page, "#insights h2")
+    expect(word).toBeGreaterThanOrEqual(title * 1.6)
+    expect(await oneLine(page, "#approach h2")).toBe(true)
+  })
+
+  test("the scene draws light glyphs on ink", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("#approach").scrollIntoViewIfNeeded()
+    await expect
+      .poll(
+        () =>
+          page.locator("#approach canvas").first().evaluate((c: HTMLCanvasElement) => {
+            const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data
+            let sum = 0
+            let n = 0
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] > 128) {
+                sum += (data[i] + data[i + 1] + data[i + 2]) / 3
+                n++
+              }
+            }
+            return n > 200 ? sum / n : 0
+          }),
+        { timeout: 5000 },
+      )
+      .toBeGreaterThan(100)
+  })
+
+  test("in dark the band still reads as a band", async ({ page }) => {
+    await page.goto("/")
+    await page.evaluate(() => document.documentElement.classList.add("dark"))
+    expect(await bg(page, "#approach")).not.toBe(await bg(page, "body"))
+  })
+})
+
+test.describe("on a phone", () => {
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
+
+  test("the word fits a phone", async ({ page }) => {
+    await page.goto("/")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    expect(await oneLine(page, "#approach h2")).toBe(true)
+  })
+})
