@@ -127,7 +127,7 @@ const BLOCKS = [
 export function BuilderShift() {
   return (
     <div className="grid gap-x-[var(--col-gap)] gap-y-10 md:grid-cols-2">
-      <figure>
+      <figure className="min-w-0">
         <p className="ledger-label mb-3">Before · HTML required</p>
         {/* A code editor: someone else's interface, so its own dark palette. */}
         <div data-keep-radius className="overflow-x-auto rounded-[4px] bg-[#141414] p-5 font-mono text-[12px] leading-[1.8] text-[#b9b6ae]">
@@ -139,7 +139,7 @@ export function BuilderShift() {
           Agency dependency · inconsistent output · weeks of turnaround
         </figcaption>
       </figure>
-      <figure>
+      <figure className="min-w-0">
         <p className="ledger-label mb-3 inline-flex items-center gap-2 text-foreground">
           <span aria-hidden className="size-[7px] bg-accent" />
           After · zero HTML required
