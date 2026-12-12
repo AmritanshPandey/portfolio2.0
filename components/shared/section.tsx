@@ -22,6 +22,9 @@ interface SectionProps {
   bg?: Bg
   /** Air above the section; see SPACE. */
   space?: keyof typeof SPACE
+  /** "aside": from lg up, the header holds in a sticky side column (1–4)
+   *  while the content runs beside it (5–12). Below lg, the usual stack. */
+  layout?: "stack" | "aside"
   children: React.ReactNode
   eyebrow?: string
   title?: string
@@ -42,6 +45,7 @@ export function Section({
   id,
   bg,
   space = "default",
+  layout = "stack",
   children,
   eyebrow,
   title,
@@ -65,19 +69,37 @@ export function Section({
       <div className="ledger">
         <div aria-hidden data-settle="rule" className="rule-ink" />
 
-        {title && (
-          <div className="mt-5 md:mt-6">
-            <SectionHeader
-              eyebrow={eyebrow}
-              title={title}
-              description={description}
-              variant={headerVariant}
-              animated={headerAnimated}
-            />
+        {title && layout === "aside" ? (
+          <div className="ledger-grid mt-5 gap-y-12 md:mt-6 md:gap-y-20">
+            <div className="col-span-12 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:col-span-4 lg:self-start">
+              <SectionHeader
+                eyebrow={eyebrow}
+                title={title}
+                description={description}
+                variant={headerVariant}
+                animated={headerAnimated}
+                aside
+              />
+            </div>
+            <div className="col-span-12 lg:col-span-8 lg:col-start-5">{children}</div>
           </div>
-        )}
+        ) : (
+          <>
+            {title && (
+              <div className="mt-5 md:mt-6">
+                <SectionHeader
+                  eyebrow={eyebrow}
+                  title={title}
+                  description={description}
+                  variant={headerVariant}
+                  animated={headerAnimated}
+                />
+              </div>
+            )}
 
-        <div className={title ? "mt-12 md:mt-20" : "mt-5 md:mt-6"}>{children}</div>
+            <div className={title ? "mt-12 md:mt-20" : "mt-5 md:mt-6"}>{children}</div>
+          </>
+        )}
 
         {transition && (
           <SectionTransition

@@ -39,7 +39,7 @@ export default function Page() {
 
       {/* ───────────────── APPROACH ───────────────── */}
       {/* Heading + intro live inside the deck (two-column), so no Section header here. */}
-      <Section id="approach" bg="approach" space="snug">
+      <Section id="approach" bg="ink" space="snug">
         <ProductDesignApproachSection />
       </Section>
 
@@ -51,6 +51,7 @@ export default function Page() {
         id="insights"
         bg="muted"
         space="tight"
+        layout="aside"
         title="Insights"
         description="Short essays on systems, incentives, risk, AI trust, and decision-making."
       >

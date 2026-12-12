@@ -9,7 +9,7 @@ export default function InsightsSection() {
   return (
     <SectionSubgroup variant="spacious">
       <section data-cursor-zone="thinking">
-        <InsightsList items={featured} />
+        <InsightsList items={featured} aside />
 
         <div className="mt-8 md:mt-10">
           <Link

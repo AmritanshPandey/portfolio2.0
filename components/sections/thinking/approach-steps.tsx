@@ -100,8 +100,8 @@ export function ApproachSteps() {
       </div>
 
       <div className="pointer-events-none relative ledger-grid gap-y-8 py-10 md:py-14 lg:grid-rows-[auto_1fr] lg:py-16">
-        <div ref={quietRef} className="col-span-12 self-start space-y-5 lg:col-span-6">
-          <h2 data-settle="title" className="type-section-title text-foreground">
+        <div ref={quietRef} className="col-span-12 self-start justify-self-start space-y-5">
+          <h2 data-settle="title" className="approach-word text-foreground">
             Approach
           </h2>
           <p data-settle style={{ ["--i" as string]: 1 }} className="type-section-intro max-w-[30ch] text-muted-foreground">

@@ -10,7 +10,7 @@ import { InsightsScrollHold } from "./insights-scroll-hold"
  * so a scanner can tell the essays apart without leaving the page; touch
  * screens, which can't hover, show the summary throughout.
  */
-export function InsightsList({ items }: { items: ArticleItem[] }) {
+export function InsightsList({ items, aside = false }: { items: ArticleItem[]; aside?: boolean }) {
   return (
     <div className="work-index">
       <InsightsScrollHold />
@@ -25,10 +25,13 @@ export function InsightsList({ items }: { items: ArticleItem[] }) {
           className={clsx(
             "work-row group grid grid-cols-1 items-baseline border-t border-border py-5 md:py-7",
             "md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-x-[var(--col-gap)]",
+            // Beside a side header the list is narrower: the label sits
+            // above the title instead of beside it.
+            aside && "lg:grid-cols-1",
             "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           )}
         >
-          <p className="ledger-label order-2 mt-2 md:order-none md:mt-0">
+          <p className={clsx("ledger-label order-2 mt-2 md:order-none md:mt-0", aside && "lg:mb-2")}>
             {item.category}
             {item.readTime ? <span className="text-muted-foreground"> · {item.readTime}</span> : null}
           </p>

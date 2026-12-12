@@ -203,6 +203,14 @@
   --secondary-foreground: var(--ink);
   --input: #171716;
   --surface-hover: #1A1A19;
+  /* Glass on ink is dark glass, as in the dark theme. */
+  --glass-edge: rgb(255 255 255 / 0.09);
+  --glass-rim: rgb(255 255 255 / 0.12);
+  --glass-shade: rgb(0 0 0 / 0.35);
+  --glass-line: rgb(0 0 0 / 0.4);
+  --glass-sheen: rgb(255 255 255 / 0.07);
+  --glass-sheen-hot: rgb(255 255 255 / 0.11);
+  --glass-rim-hot: rgb(255 255 255 / 0.45);
   color-scheme: dark;
 }
 .dark .ink-band {
@@ -919,6 +927,24 @@
 @media (min-width: 1024px) {
   .hero-statement {
     font-size: min(6vw, 6.25rem);
+  }
+}
+
+/* Approach's heading: the home page's one oversized word, set like the hero
+   statement, set across the sheet on the ink band. One line always. */
+.approach-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 13vw, 12rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" 88;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .approach-word {
+    font-variation-settings: "wdth" 112;
   }
 }
 
