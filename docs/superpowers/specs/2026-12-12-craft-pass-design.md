@@ -11,7 +11,7 @@ Item 4 of the visual-upgrade series. Judges and hiring managers poke at the deta
   - The essays index rows (`components/articles/articles-index.tsx`) already dim their neighbours on hover, but the hovered title itself doesn't change. Its title now turns accent, as the home page's Insights rows do.
 - **The email builder study on phones.** The "Before / After" comparison (`BuilderShift` in `components/study/email-visuals.tsx`) ran 90px past a 390px screen, because a grid item's min-content width came from the unwrapped code. Both figures get `min-w-0`, so the code scrolls sideways inside its own dark box and the captions wrap.
 - **Tap targets of at least 24×24px on phones:**
-  - The essay and gallery filter chips (22px tall) get `min-h-6`.
+  - The essay and gallery filter chips (22px tall) get `min-h-6` on coarse pointers only, so desktop is unchanged.
   - The ending bar's links get a 24px minimum height.
   - The About photo dots (a 16px hit area at a 14px pitch) get a 24px hit area at a 24px pitch on coarse pointers only (`pointer-coarse:`), so the desktop look is unchanged.
 

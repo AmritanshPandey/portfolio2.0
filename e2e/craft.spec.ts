@@ -17,14 +17,18 @@ async function hoverChanges(page: Page, link: Locator, inner?: Locator) {
   await expect.poll(() => colour(target)).not.toBe(before)
 }
 
+const underlined = (l: Locator) => l.evaluate((el) => getComputedStyle(el).textDecorationLine)
+
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test("the study ending's links answer a hover", async ({ page }) => {
     await page.goto(STUDY)
     const bar = page.locator("section").filter({ has: page.getByRole("link", { name: "All work" }) }).last()
-    await hoverChanges(page, bar.getByRole("link", { name: "All work" }))
-    await hoverChanges(page, bar.locator('a[href^="mailto:"]'))
+    for (const link of [bar.getByRole("link", { name: "All work" }), bar.locator('a[href^="mailto:"]')]) {
+      await hoverChanges(page, link)
+      await expect.poll(() => underlined(link)).toBe("underline")
+    }
   })
 
   test("an essay row's title answers a hover", async ({ page }) => {
@@ -43,6 +47,13 @@ test.describe("on a desktop", () => {
   })
 })
 
+test("on a desktop the filter chips keep their height", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/articles")
+  const chip = page.getByRole("group", { name: "Filter articles by category" }).getByRole("button").first()
+  expect(await chip.evaluate((el: HTMLElement) => el.offsetHeight)).toBeLessThan(24)
+})
+
 test.describe("on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
@@ -56,9 +67,15 @@ test.describe("on a phone", () => {
       }
     })
     const wide = await page.evaluate(() =>
-      [...document.querySelectorAll("main figure, main figcaption")]
-        .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
-        .map((e) => e.textContent?.slice(0, 40)),
+      [...document.querySelectorAll("main *")]
+        .filter((e) => {
+          if (e.getBoundingClientRect().right <= innerWidth + 1) return false
+          // Inside a box that scrolls sideways on its own is fine.
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement)
+            if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return false
+          return true
+        })
+        .map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`),
     )
     expect(wide).toEqual([])
   })
@@ -66,10 +83,11 @@ test.describe("on a phone", () => {
   const bigEnough = async (l: Locator) => {
     const n = await l.count()
     expect(n).toBeGreaterThan(0)
+    // Layout size, which an entrance animation's transform can't shave.
     for (let i = 0; i < n; i++) {
-      const box = await l.nth(i).boundingBox()
-      expect(box!.height, `control ${i}`).toBeGreaterThanOrEqual(24)
-      expect(box!.width, `control ${i}`).toBeGreaterThanOrEqual(24)
+      const box = await l.nth(i).evaluate((el: HTMLElement) => ({ w: el.offsetWidth, h: el.offsetHeight }))
+      expect(box.h, `control ${i}`).toBeGreaterThanOrEqual(24)
+      expect(box.w, `control ${i}`).toBeGreaterThanOrEqual(24)
     }
   }
 

@@ -51,7 +51,7 @@ export function ArticlesIndex({ articles }: { articles: ArticleItem[] }) {
                   aria-pressed={selected}
                   onClick={() => setActive(category)}
                   className={clsx(
-                    "ledger-label relative min-h-6 pb-1 transition-colors duration-200",
+                    "ledger-label relative pb-1 pointer-coarse:min-h-6 transition-colors duration-200",
                     selected ? "text-foreground" : "hover:text-foreground",
                   )}
                 >
