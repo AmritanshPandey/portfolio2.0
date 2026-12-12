@@ -25,10 +25,14 @@ const smooth = (c: number, salt: number) => {
   return a + (b - a) * f
 }
 
-/** Column `c`'s full height (0.2..1 of the strip) and its start delay (0..0.45). */
+// The tallest column stops short of the strip's top, so a little paper
+// always separates the edge from whatever sits above the band.
+const TOP = 0.82
+
+/** Column `c`'s full height (0.2..TOP of the strip) and its start delay (0..0.45). */
 const columnShape = (c: number) => {
   const v = clamp01((0.62 * smooth(c, 0) + 0.38 * hash(c * 3.7 + 1)) * 1.25 - 0.08)
-  return { full: 0.2 + 0.8 * v, delay: 0.45 * (0.6 * smooth(c, 9.3) + 0.4 * hash(c * 5.1 + 7)) }
+  return { full: 0.2 + (TOP - 0.2) * v, delay: 0.45 * (0.6 * smooth(c, 9.3) + 0.4 * hash(c * 5.1 + 7)) }
 }
 
 /** The share (0..1) of the strip the advancing colour fills in column `c` at progress `p`. */

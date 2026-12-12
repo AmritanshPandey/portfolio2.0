@@ -25,6 +25,9 @@ const STEPS = [
   { q: "Systematize what works", body: "Turn proven decisions into components, templates, and docs." },
 ]
 
+/** The step titles, for the band's cell edges (approach-edge.tsx). */
+export const STEP_TITLES = STEPS.map((s) => s.q)
+
 // The illustration's width and height in its own units, and where its
 // visual centre sits (the hand reaches in from the left).
 const ART_W = 2.3

@@ -123,6 +123,10 @@
   --col-gap: clamp(16px, 1.7vw, 28px);
   --container: 1560px;
   --section-y: clamp(96px, 11vw, 184px);
+  /* The Approach band's cell edges (approach-edge.tsx). */
+  --ink-edge: clamp(96px, 12vw, 208px);
+  /* The page's own paper, resolved here so it survives inside the ink band. */
+  --page-paper: var(--background);
   --measure: 64ch;
   --nav-h: 64px;
 
@@ -932,6 +936,23 @@
 
 /* Approach's heading: the home page's one oversized word, set like the hero
    statement, set across the sheet on the ink band. One line always. */
+/* The ink band's cell edges: strips of its own padding, drawn on a canvas.
+   Before the canvas draws, the top strip shows the page's paper, so the band
+   starts on a straight edge rather than flashing ink. */
+.ink-edge {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--ink-edge);
+  pointer-events: none;
+}
+.ink-edge-top {
+  top: 0;
+  background: var(--page-paper);
+}
+.ink-edge-bottom {
+  bottom: 0;
+}
+
 .approach-word {
   font-family: var(--font-display);
   font-weight: 800;
