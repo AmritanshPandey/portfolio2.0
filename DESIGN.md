@@ -104,7 +104,7 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   lifts to a raised sheet. Anything drawn inside reads its tokens from where
   it sits.
 - The home page alternates loud and quiet after the deck: one ink band
-  (Approach), one oversized word (its heading, `.approach-word`, as wide as
+  (Approach), one oversized word (its heading, `.approach-word`, set across
   the sheet), and one section laid out aside (Insights, `Section
   layout="aside"`: the header sticky in columns 1–4, the list in 5–12). The
   rest stay plain sheets. Don't add a second of any of these to the home page.

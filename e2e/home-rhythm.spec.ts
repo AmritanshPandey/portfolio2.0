@@ -55,6 +55,38 @@ test.describe("on a desktop", () => {
       .toBeGreaterThan(100)
   })
 
+  // The ground keeps quiet around the word, not across the whole band: beside
+  // it, to the right, the field still draws.
+  test("the ground runs on beside the word", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("#approach").scrollIntoViewIfNeeded()
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const h = document.querySelector("#approach h2")!
+            const range = document.createRange()
+            range.selectNodeContents(h)
+            const word = range.getBoundingClientRect()
+            const c = document.querySelector<HTMLCanvasElement>("#approach canvas")!
+            const box = c.getBoundingClientRect()
+            const sx = c.width / box.width
+            const sy = c.height / box.height
+            const x0 = Math.round((word.right + 80 - box.left) * sx)
+            const x1 = Math.round((box.right - 40 - box.left) * sx)
+            const y0 = Math.round((word.top - box.top) * sy)
+            const y1 = Math.round((word.bottom - box.top) * sy)
+            if (x1 - x0 < 20 || y1 - y0 < 20) return -1
+            const data = c.getContext("2d")!.getImageData(x0, y0, x1 - x0, y1 - y0).data
+            let n = 0
+            for (let i = 3; i < data.length; i += 4) if (data[i] > 128) n++
+            return n
+          }),
+        { timeout: 5000 },
+      )
+      .toBeGreaterThan(20) // 0 when the whole band went quiet
+  })
+
   test("in dark the band still reads as a band", async ({ page }) => {
     // The visitor's stored choice, as next-themes reads it on load.
     await page.addInitScript(() => localStorage.setItem("theme", "dark"))

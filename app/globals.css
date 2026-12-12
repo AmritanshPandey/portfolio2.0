@@ -931,7 +931,7 @@
 }
 
 /* Approach's heading: the home page's one oversized word, set like the hero
-   statement and as wide as the sheet, on the ink band. One line always. */
+   statement, set across the sheet on the ink band. One line always. */
 .approach-word {
   font-family: var(--font-display);
   font-weight: 800;
