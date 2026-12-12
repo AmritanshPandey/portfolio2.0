@@ -56,8 +56,11 @@ test.describe("on a desktop", () => {
   })
 
   test("in dark the band still reads as a band", async ({ page }) => {
+    // The visitor's stored choice, as next-themes reads it on load.
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"))
     await page.goto("/")
-    await page.evaluate(() => document.documentElement.classList.add("dark"))
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+    expect(await bg(page, "#approach")).toBe("rgb(26, 26, 25)")
     expect(await bg(page, "#approach")).not.toBe(await bg(page, "body"))
   })
 })

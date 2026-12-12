@@ -98,10 +98,16 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   sticky on the left while the steps scroll past on the right.
 - One sheet of paper, with one exception: the **ink band** (`bg="ink"`,
   `.ink-band`), the night tokens scoped to a full-bleed section. It is used in
-  two places only: the close (the footer, on every page) and each case
-  study's key decision (`CsSection variant="ink"`). On the night theme it
+  three places only: the close (the footer, on every page), each case
+  study's key decision (`CsSection variant="ink"`), and the home page's
+  Approach. On the night theme it
   lifts to a raised sheet. Anything drawn inside reads its tokens from where
   it sits.
+- The home page alternates loud and quiet after the deck: one ink band
+  (Approach), one oversized word (its heading, `.approach-word`, as wide as
+  the sheet), and one section laid out aside (Insights, `Section
+  layout="aside"`: the header sticky in columns 1–4, the list in 5–12). The
+  rest stay plain sheets. Don't add a second of any of these to the home page.
 - Case studies are staged as scenes (`components/study/cinema.tsx`, spec
   `docs/superpowers/specs/2026-11-29-study-cinema-design.md`): a chapter's
   stage pins under the nav while its scroll plays a picture growing, a reel
