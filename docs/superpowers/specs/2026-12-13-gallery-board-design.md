@@ -15,7 +15,7 @@ Item 5 of the visual-upgrade series. The gallery calls itself "the interface boa
     - Dror's factory dashboard (`DashboardMock`) and SOS sketch (`SosSketch`)
     - The email builder's Outlook table (`OutlookTable`) and before/after (`BuilderShift`)
   - Three pictures are captures of coded screens (the North Bank skin, the Honasa brand cards, the email anatomy). Found while building, so those screens aren't on the board twice.
-  - Each tile has a small caption (title and category) under it.
+  - Each tile has a small caption (title and category) under it. A coded tile's title is a short label naming the screen ("SOS screen", "From HTML to blocks"); its preview text is the study's own caption, word for word.
 - **Layout:** five columns of different widths, each starting at a different height. Tiles stack with auto heights, so they never overlap whatever their content.
 - **Panning:**
   - Drag anywhere on the board, with a short momentum glide after release.

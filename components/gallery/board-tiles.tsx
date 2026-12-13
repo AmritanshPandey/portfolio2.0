@@ -49,7 +49,7 @@ const skin = (i: number): CodedTile => {
     title: `${s.bank} skin`,
     category: "Systems",
     format: "System",
-    description: `The PartnerBank demo, in the ${s.bank} skin`,
+    description: `The banking screen in the ${s.bank} skin`,
     study: "PartnerBank",
     studyHref: "/work/white-label-rfp",
     node: <BankScreen skin={s} inset={false} />,

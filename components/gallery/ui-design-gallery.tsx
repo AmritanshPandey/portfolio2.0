@@ -47,7 +47,9 @@ function CodedPreview({ tile }: { tile: CodedTile }) {
   return (
     <div className="relative flex min-h-[52vh] items-center justify-center overflow-auto bg-black p-4 sm:p-8 lg:min-h-[78vh]">
       <div className={clsx("w-full p-6", tile.ground)} style={{ maxWidth: tile.plate }}>
-        <div role="img" aria-label={tile.description}>{tile.node}</div>
+        <div role="img" aria-label={tile.description}>
+          <div inert>{tile.node}</div>
+        </div>
       </div>
     </div>
   )

@@ -93,7 +93,7 @@ test.describe("on a desktop", () => {
     await page.waitForTimeout(200)
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await settled(page)
-    await tile.click()
+    await page.mouse.click(f.x + x, f.y + y)
     await expect(page.getByRole("dialog")).toBeVisible()
     await expect(page.getByRole("dialog")).toContainText((await tile.getAttribute("data-title"))!)
   })
@@ -110,13 +110,79 @@ test.describe("on a desktop", () => {
     await openBoard(page)
     await page.getByRole("button", { name: "Mobile", exact: true }).click()
     await expect(tiles(page)).toHaveCount(11)
-    const opacities = await tiles(page).evaluateAll((els) =>
-      els.map((e) => [e.getAttribute("data-tile"), Number(getComputedStyle(e).opacity)] as const),
-    )
     await expect.poll(() => tiles(page).evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) > 0.9).length)).toBe(1)
-    expect(opacities.length).toBe(11)
+    await expect.poll(() => tiles(page).evaluateAll((els) => els.filter((e) => Math.abs(Number(getComputedStyle(e).opacity) - 0.2) < 0.02).length)).toBe(10)
     expect(Number(await page.locator('button[data-tile="sos-sketch"]').evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0.9)
     await expect(page.getByText("1 shot", { exact: true })).toBeVisible()
+  })
+
+  test("the first click after a drag still opens a tile", async ({ page }) => {
+    await openBoard(page)
+    const f = (await frame(page).boundingBox())!
+    await drag(page, 500, 300, -40, 0)
+    const index = await tiles(page).evaluateAll((els, fr) => els.findIndex((e) => {
+      const r = e.getBoundingClientRect()
+      const cx = r.left + r.width / 2, top = r.top + 40
+      return cx > fr.x + 100 && cx < fr.x + fr.width - 100 && top > fr.y + 40 && top < fr.y + fr.height - 60
+    }), f)
+    const box = (await tiles(page).nth(index).boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + 40)
+    await expect(page.getByRole("dialog")).toBeVisible()
+  })
+
+  test("grabbing a tile at the frame's edge drags with the hand", async ({ page }) => {
+    await openBoard(page)
+    const f = (await frame(page).boundingBox())!
+    // Find a tile cut off by one of the frame's side edges and grab the part that shows.
+    const grab = await tiles(page).evaluateAll((els, fr) => {
+      const right = fr.x + fr.width
+      for (const e of els) {
+        const r = e.getBoundingClientRect()
+        if (r.bottom < fr.y + 80 || r.top > fr.y + fr.height - 80) continue
+        const y = Math.max(r.top, fr.y) + 40
+        // Anything within 48px of the edge would be glided into view on focus.
+        if (r.left < right - 12 && r.right > right - 48) return { x: Math.max(r.left, right - 48) + 6, y, dir: -1 }
+        if (r.right > fr.x + 12 && r.left < fr.x + 48) return { x: Math.min(r.right, fr.x + 48) - 6, y, dir: 1 }
+      }
+      return null
+    }, f)
+    expect(grab).not.toBeNull()
+    const start = await pan(page)
+    await page.mouse.move(grab!.x, grab!.y)
+    await page.mouse.down()
+    for (let i = 1; i <= 10; i++) {
+      await page.mouse.move(grab!.x + grab!.dir * 20 * i, grab!.y)
+      await page.waitForTimeout(40)
+    }
+    expect((await pan(page)).x).toBe(start.x + grab!.dir * 200)
+    await page.waitForTimeout(700)
+    expect((await pan(page)).x).toBe(start.x + grab!.dir * 200)
+    await page.mouse.up()
+  })
+
+  test("a press let go outside the board doesn't leave it following the mouse", async ({ page }) => {
+    await openBoard(page)
+    const f = (await frame(page).boundingBox())!
+    await page.mouse.move(f.x + 300, f.y + 3)
+    await page.mouse.down()
+    await page.mouse.move(f.x + 300, f.y - 2)
+    await page.mouse.up()
+    const start = await pan(page)
+    await page.mouse.move(f.x + 300, f.y + 200, { steps: 5 })
+    await page.mouse.move(f.x + 600, f.y + 400, { steps: 5 })
+    expect(await pan(page)).toEqual(start)
+  })
+
+  test("Tab walks the tiles in reading order", async ({ page }) => {
+    // WebKit, like Safari by default, doesn't Tab to buttons.
+    test.skip(test.info().project.name === "webkit", "Safari skips buttons on Tab by default")
+    await openBoard(page)
+    await page.getByRole("button", { name: "Reset view" }).focus()
+    const order = await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-tile")))
+    for (const id of order.slice(0, 4)) {
+      await page.keyboard.press("Tab")
+      expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.tile)).toBe(id)
+    }
   })
 
   test("reset view glides back", async ({ page }) => {

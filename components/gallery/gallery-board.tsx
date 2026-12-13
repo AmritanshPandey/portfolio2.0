@@ -77,6 +77,7 @@ export function GalleryBoard({
     const s = state.current
 
     let first = true
+    let touched = false
     const measure = () => {
       s.frame = { w: frame.clientWidth, h: frame.clientHeight }
       s.board = { w: board.offsetWidth, h: board.offsetHeight }
@@ -89,7 +90,9 @@ export function GalleryBoard({
         // Hidden until now, so the board's pictures were left lazy; fetch them.
         frame.querySelectorAll("img[loading=lazy]").forEach((img) => ((img as HTMLImageElement).loading = "eager"))
       } else {
-        write(s.pan)
+        // Late fonts can change the coded tiles' heights: until the visitor
+        // has moved the board, keep it centred.
+        write(touched ? s.pan : s.home)
       }
     }
     const ro = new ResizeObserver(measure)
@@ -108,6 +111,7 @@ export function GalleryBoard({
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || e.pointerType === "touch") return
       stop()
+      touched = true
       press = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: { ...s.pan } }
       dragging = false
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp }
@@ -115,11 +119,19 @@ export function GalleryBoard({
     }
     const onMove = (e: PointerEvent) => {
       if (!press || e.pointerId !== press.id) return
+      // Let go outside the frame: the press is over.
+      if (e.buttons === 0) {
+        press = null
+        dragging = false
+        delete frame.dataset.dragging
+        return
+      }
       const dx = e.clientX - press.x
       const dy = e.clientY - press.y
       if (!dragging) {
         if (!isDrag(dx, dy)) return
         dragging = true
+        stop()
         frame.setPointerCapture(e.pointerId)
         frame.dataset.dragging = "true"
       }
@@ -129,6 +141,12 @@ export function GalleryBoard({
       v = { x: ((e.clientX - last.x) / dt) * 16, y: ((e.clientY - last.y) / dt) * 16 }
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp }
     }
+    const onCancel = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) return
+      press = null
+      dragging = false
+      delete frame.dataset.dragging
+    }
     const onUp = (e: PointerEvent) => {
       if (!press || e.pointerId !== press.id) return
       press = null
@@ -136,11 +154,12 @@ export function GalleryBoard({
       dragging = false
       swallowClick = true
       delete frame.dataset.dragging
+      stop()
       // A pause before letting go means no throw.
       if (e.timeStamp - last.t > 80) v = { x: 0, y: 0 }
       let prev = performance.now()
       const coast = (now: number) => {
-        const frames = (now - prev) / 16
+        const frames = Math.max(0, now - prev) / 16
         prev = now
         for (let i = 0; i < Math.max(1, Math.round(frames)); i++) v = { x: glide(v.x), y: glide(v.y) }
         write({ x: s.pan.x + v.x * frames, y: s.pan.y + v.y * frames })
@@ -162,15 +181,17 @@ export function GalleryBoard({
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
       e.preventDefault()
       stop()
+      touched = true
       write({ x: s.pan.x - e.deltaX, y: s.pan.y })
     }
 
     // A tile reached by the keyboard is brought into view.
     const onFocus = (e: FocusEvent) => {
+      // A mouse press focuses the button too; only the keyboard moves the board here.
+      if (press) return
       const tile = (e.target as HTMLElement).closest<HTMLElement>("[data-tile]")
       if (!tile) return
-      frame.scrollLeft = 0
-      frame.scrollTop = 0
+      touched = true
       const f = frame.getBoundingClientRect()
       const t = tile.getBoundingClientRect()
       let { x, y } = s.pan
@@ -186,7 +207,7 @@ export function GalleryBoard({
     frame.addEventListener("pointermove", onMove)
     frame.addEventListener("pointerup", onUp)
     frame.addEventListener("pointerup", onUpLate)
-    frame.addEventListener("pointercancel", onUp)
+    frame.addEventListener("pointercancel", onCancel)
     frame.addEventListener("click", onClick, true)
     frame.addEventListener("wheel", onWheel, { passive: false })
     frame.addEventListener("focusin", onFocus)
@@ -197,7 +218,7 @@ export function GalleryBoard({
       frame.removeEventListener("pointermove", onMove)
       frame.removeEventListener("pointerup", onUp)
       frame.removeEventListener("pointerup", onUpLate)
-      frame.removeEventListener("pointercancel", onUp)
+      frame.removeEventListener("pointercancel", onCancel)
       frame.removeEventListener("click", onClick, true)
       frame.removeEventListener("wheel", onWheel)
       frame.removeEventListener("focusin", onFocus)
