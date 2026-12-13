@@ -121,18 +121,14 @@ export function ApproachSteps() {
                   key={s.q}
                   data-settle
                   style={{ ["--i" as string]: i + 2 }}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-border py-3.5 first:pt-0 last:pb-0 [&:not(:last-child)]:border-b"
+                  className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 border-border py-4 first:pt-0 last:pb-0 md:grid-cols-[3.25rem_minmax(0,1fr)] md:py-5 [&:not(:last-child)]:border-b"
                 >
-                  <span aria-hidden className="ledger-label pt-[0.3em] text-accent">
+                  <span aria-hidden className="approach-step-n pt-[0.05em]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.015em] text-foreground md:text-lg">
-                      {s.q}
-                    </h3>
-                    <p className="mt-1 text-[14px] leading-[1.5] text-muted-foreground text-pretty md:text-[15px]">
-                      {s.body}
-                    </p>
+                    <h3 className="approach-step-title text-foreground">{s.q}</h3>
+                    <p className="approach-step-body mt-2">{s.body}</p>
                   </div>
                 </li>
               ))}

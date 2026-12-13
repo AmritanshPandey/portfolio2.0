@@ -25,9 +25,13 @@ interface SectionProps {
   /** "aside": from lg up, the header holds in a sticky side column (1–4)
    *  while the content runs beside it (5–12). Below lg, the usual stack. */
   layout?: "stack" | "aside"
-  /** The ink rule that opens the section. The ink band's own edge already
-   *  divides it from the page, so Approach goes without one. */
+  /** The ink rule that opens the section. Approach (the band's own edge
+   *  divides it), and Explorations and Insights on either side of it, go
+   *  without one. */
   rule?: boolean
+  /** Air below the section, for one that runs straight into the ink band
+   *  (whose colour would otherwise meet its content with no gap). */
+  foot?: keyof typeof SPACE
   children: React.ReactNode
   eyebrow?: string
   title?: string
@@ -50,6 +54,7 @@ export function Section({
   space = "default",
   layout = "stack",
   rule = true,
+  foot,
   children,
   eyebrow,
   title,
@@ -70,7 +75,7 @@ export function Section({
       // The ink band closes on its own colour, so it pads its foot as well.
       style={{
         paddingTop: SPACE[space],
-        paddingBottom: bg === "ink" ? "var(--section-y)" : undefined,
+        paddingBottom: bg === "ink" ? "var(--section-y)" : foot ? SPACE[foot] : undefined,
       }}
     >
       <div className="ledger">

@@ -97,10 +97,23 @@ test.describe("on a desktop", () => {
   })
 })
 
-test("Approach opens without a rule: the band's own edge divides it", async ({ page }) => {
+test("Explorations, Approach and Insights open without a rule; Work keeps one", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator("#approach .rule-ink")).toHaveCount(0)
-  await expect(page.locator("#insights .rule-ink")).toHaveCount(1)
+  for (const id of ["#explorations", "#approach", "#insights"]) {
+    await expect(page.locator(`${id} .rule-ink`)).toHaveCount(0)
+  }
+  await expect(page.locator("#work .rule-ink")).toHaveCount(1)
+})
+
+test("Explorations leaves paper between its cards and the Approach band", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const gap = await page.evaluate(() => {
+    const ex = document.querySelector("#explorations .ledger")!.getBoundingClientRect()
+    const ap = document.querySelector("#approach")!.getBoundingClientRect()
+    return ap.top - ex.bottom
+  })
+  expect(gap).toBeGreaterThanOrEqual(64)
 })
 
 test.describe("on a phone", () => {
