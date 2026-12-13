@@ -24,12 +24,12 @@ test.describe("on a desktop", () => {
     expect(await bg(page, "#approach")).toBe("rgb(16, 16, 16)")
   })
 
-  test("the approach heading is the page's one oversized word", async ({ page }) => {
+  test("the approach heading is set like every other section title", async ({ page }) => {
     await page.goto("/")
-    const word = await fontSize(page, "#approach h2")
-    const title = await fontSize(page, "#insights h2")
-    expect(word).toBeGreaterThanOrEqual(title * 1.6)
-    expect(await oneLine(page, "#approach h2")).toBe(true)
+    const approach = await fontSize(page, "#approach h2")
+    expect(approach).toBe(await fontSize(page, "#explorations h2"))
+    expect(approach).toBe(await fontSize(page, "#insights h2"))
+    await expect(page.locator("#approach h2")).toHaveClass(/type-section-title/)
   })
 
   test("the scene draws light glyphs on ink", async ({ page }) => {
@@ -120,7 +120,7 @@ test.describe("on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
-  test("the word fits a phone", async ({ page }) => {
+  test("the heading fits a phone", async ({ page }) => {
     await page.goto("/")
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(await oneLine(page, "#approach h2")).toBe(true)

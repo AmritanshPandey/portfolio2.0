@@ -930,24 +930,6 @@
   }
 }
 
-/* Approach's heading: the home page's one oversized word, set like the hero
-   statement, set across the sheet on the ink band. One line always. */
-.approach-word {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3.5rem, 13vw, 12rem);
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  font-variation-settings: "wdth" 88;
-  white-space: nowrap;
-}
-
-@media (min-width: 768px) {
-  .approach-word {
-    font-variation-settings: "wdth" 112;
-  }
-}
-
 /* Approach's steps, on the glass: width and weight carry the list. The
    numeral is a large, light display figure in ultramarine (about twice the title), the step an expanded
    heavy heading (the section titles' voice, smaller), the body plain. */

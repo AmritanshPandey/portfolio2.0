@@ -3,14 +3,15 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { AsciiField } from "@/components/shared/ascii-field"
 import { GlassPlate } from "@/components/sections/hero/glass-plate"
+import { SectionHeader } from "@/components/shared/section-header"
 import { approachScene, type SceneLayout } from "./approach-scene"
 
 /**
  * Approach: one ASCII stage the width of the screen (approach-scene.ts). An
  * illustration of the method at work fills the left of it, over a busy,
  * moving ground; the six steps sit on the right as a compact list on a pane
- * of glass, so the ground runs on under them, frosted. The heading sits on
- * a patch of quiet paper.
+ * of glass, so the ground runs on under them, frosted. The heading (the
+ * shared section header) sits on a patch of quiet paper.
  *
  * The scene is placed from the DOM: the empty "slot" says where the
  * illustration goes and the heading block says where the ground keeps quiet.
@@ -59,6 +60,11 @@ export function ApproachSteps() {
       const s = slot.getBoundingClientRect()
       const q = quiet.getBoundingClientRect()
       const c = card.getBoundingClientRect()
+      const texts = Array.from(quiet.querySelectorAll("h2, p")).map((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return range.getBoundingClientRect()
+      }).filter((r) => r.width && r.height)
       const rect = (r: DOMRect, m: number) => ({
         x0: (r.left - m - f.left) / f.width,
         y0: (r.top - m - f.top) / f.height,
@@ -73,7 +79,9 @@ export function ApproachSteps() {
         unit: unit / f.height,
         x: (s.left + s.width / 2 + ART_SHIFT * unit - f.left) / f.width,
         y: (s.top + s.height / 2 - f.top) / f.height,
-        quiet: [rect(q, m)],
+        // Quiet only behind the title's and the intro's own text, so the
+        // ground still runs between them across the header row.
+        quiet: texts.length ? texts.map((r) => rect(r, m)) : [rect(q, m)],
         busy: [rect(c, 0)],
       }
       placeScene(next)
@@ -103,13 +111,12 @@ export function ApproachSteps() {
       </div>
 
       <div className="pointer-events-none relative ledger-grid gap-y-8 py-10 md:py-14 lg:grid-rows-[auto_1fr] lg:py-16">
-        <div ref={quietRef} className="col-span-12 self-start justify-self-start space-y-5">
-          <h2 data-settle="title" className="approach-word text-foreground">
-            Approach
-          </h2>
-          <p data-settle style={{ ["--i" as string]: 1 }} className="type-section-intro max-w-[30ch] text-muted-foreground">
-            How I turn ambiguity into decisions teams can build from.
-          </p>
+        {/* The same header as every other section: title left, intro right. */}
+        <div ref={quietRef} className="col-span-12 self-start">
+          <SectionHeader
+            title="Approach"
+            description="How I turn ambiguity into decisions teams can build from."
+          />
         </div>
 
         {/* Where the illustration is drawn. Empty: the field paints it. */}
