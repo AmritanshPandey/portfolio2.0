@@ -114,6 +114,12 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   carrying its step titles. Tied to scroll position, never to time; still
   under reduced motion. It's the only edge of its kind: the footer and case
   study bands keep straight edges.
+- The gallery is a board on a desktop pointer (`GalleryBoard`, maths in
+  `lib/gallery-board.ts`): a full-bleed frame onto loose columns of the real
+  pictures and coded screens the studies already draw, dragged around with a
+  short glide. Filters dim tiles, never remove them. Phones, iPads, narrow
+  windows and reduced motion keep the grid. Only real work goes on it: no
+  placeholder tiles, and no screen twice.
 - Case studies are staged as scenes (`components/study/cinema.tsx`, spec
   `docs/superpowers/specs/2026-11-29-study-cinema-design.md`): a chapter's
   stage pins under the nav while its scroll plays a picture growing, a reel

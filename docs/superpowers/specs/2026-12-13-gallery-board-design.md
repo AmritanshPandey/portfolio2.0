@@ -8,13 +8,13 @@ Item 5 of the visual-upgrade series. The gallery calls itself "the interface boa
 
 - **Unchanged:** the header, the ASCII field and the featured card.
 - **The board replaces the grid** below the filter chips. It is a full-bleed frame, `min(78svh, 820px)` tall, onto a board of loose columns that is wider and taller than the frame. The ground is the page's paper with a faint ledger grid.
-- **Tiles (13):**
+- **Tiles (11):**
   - The five real pictures: PartnerBank Demo Builder, Commerce Operations Hub, Fintech AI Interface System, Execution Planning System, Design Tokens Workspace.
-  - Eight coded screens already shown on the site:
-    - PartnerBank's three brand skins (`BankScreen`)
-    - Citizen Safety's dashboard (`DashboardMock`) and SOS sketch (`SosSketch`)
-    - The email builder's anatomy (`EmailAnatomy`) and Outlook table (`OutlookTable`)
-    - Honasa's brand cards (`BrandCards`)
+  - Six coded screens already shown on the site:
+    - PartnerBank's Heritage Trust and Verde Bank skins (`BankScreen`)
+    - Dror's factory dashboard (`DashboardMock`) and SOS sketch (`SosSketch`)
+    - The email builder's Outlook table (`OutlookTable`) and before/after (`BuilderShift`)
+  - Three pictures are captures of coded screens (the North Bank skin, the Honasa brand cards, the email anatomy). Found while building, so those screens aren't on the board twice.
   - Each tile has a small caption (title and category) under it.
 - **Layout:** five columns of different widths, each starting at a different height. Tiles stack with auto heights, so they never overlap whatever their content.
 - **Panning:**
@@ -57,6 +57,6 @@ Which view shows is decided by CSS media queries on server-rendered markup, so t
 ## Left to the builder
 
 The column widths and offsets, the momentum friction, each coded tile's plate width and ground, and the exact category for each coded tile. The categories are:
-- **Systems:** the skins, the anatomy and the brand cards.
-- **Web App:** the dashboard and the Outlook table.
+- **Systems:** the skins.
+- **Web App:** the dashboard, the Outlook table and the before/after.
 - **Mobile:** the SOS sketch.
