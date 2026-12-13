@@ -949,15 +949,15 @@
 }
 
 /* Approach's steps, on the glass: width and weight carry the list. The
-   numeral is a light display figure in ultramarine, the step an expanded
+   numeral is a large, light display figure in ultramarine (about twice the title), the step an expanded
    heavy heading (the section titles' voice, smaller), the body plain. */
 .approach-step-n {
   font-family: var(--font-display);
   font-variation-settings: "wdth" 112;
-  font-weight: 300;
-  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-weight: 250;
+  font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
@@ -975,6 +975,12 @@
   line-height: 1.5;
   text-wrap: pretty;
   color: color-mix(in oklab, var(--foreground) 68%, transparent);
+}
+
+/* Approach's ASCII stage only moves under a mouse; on touch it would sit
+   still, so it is not shown there at all. */
+@media (hover: none) {
+  .approach-stage { display: none; }
 }
 
 [data-hero-line="2"] {

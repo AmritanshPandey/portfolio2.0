@@ -183,6 +183,15 @@ test.describe("insights on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
+  test("Approach shows no ASCII stage on a phone", async ({ page }) => {
+    await page.goto("/")
+    const shown = await page.locator("#approach .approach-stage").evaluateAll((els) =>
+      els.filter((e) => getComputedStyle(e).display !== "none").length,
+    )
+    expect(shown).toBe(0)
+    await expect(page.locator("#approach ol li")).toHaveCount(6)
+  })
+
   test("every essay's summary shows in full", async ({ page }) => {
     await page.goto("/")
     await page.locator("#insights").scrollIntoViewIfNeeded()
