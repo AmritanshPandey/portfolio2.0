@@ -70,7 +70,8 @@ export function Section({
       // The ink band closes on its own colour, so it pads its foot as well.
       style={{
         paddingTop: edges ? `calc(${SPACE[space]} + var(--ink-edge))` : SPACE[space],
-        paddingBottom: bg === "ink" ? (edges ? "calc(var(--section-y) + var(--ink-edge))" : "var(--section-y)") : undefined,
+        paddingBottom:
+          bg === "ink" ? (edges ? "calc(var(--section-y) * 0.6 + var(--ink-edge))" : "var(--section-y)") : undefined,
       }}
     >
       {edges}

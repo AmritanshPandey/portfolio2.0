@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from "@playwright/test"
 
-// The Approach band opens and closes on a skyline of letter cells driven by
-// scroll (docs/superpowers/specs/2026-12-12-approach-edge-design.md).
+// The Approach band opens and closes on an ordered dither driven by scroll
+// (docs/superpowers/specs/2026-12-12-approach-edge-design.md).
 
 type Side = "top" | "bottom"
 const strip = (page: Page, side: Side) => page.locator(`#approach [data-ink-edge="${side}"]`)
@@ -39,16 +39,6 @@ const share = (page: Page, side: Side, rgb: [number, number, number], tol = 30) 
 
 const INK: [number, number, number] = [16, 16, 16]
 const PAPER: [number, number, number] = [242, 240, 235]
-const DARK_INK: [number, number, number] = [26, 26, 25]
-const DARK_PAPER: [number, number, number] = [16, 16, 16]
-
-/** The dark colours, told apart from each other and from the light ones. */
-async function expectDarkColours(page: Page) {
-  expect(await share(page, "top", PAPER, 6)).toBeLessThan(0.01)
-  expect(await share(page, "top", DARK_INK, 6)).toBeGreaterThan(0.3)
-  expect(await share(page, "top", DARK_PAPER, 6)).toBeGreaterThan(0.1)
-}
-
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -57,7 +47,7 @@ test.describe("on a desktop", () => {
     for (const side of ["top", "bottom"] as const) {
       await expect(strip(page, side)).toHaveAttribute("aria-hidden", "true")
       const h = await strip(page, side).evaluate((el) => el.getBoundingClientRect().height)
-      expect(Math.abs(h - 172.8)).toBeLessThanOrEqual(1)
+      expect(Math.abs(h - 100.8)).toBeLessThanOrEqual(1)
     }
   })
 
@@ -101,24 +91,38 @@ test.describe("on a desktop", () => {
     expect(await share(page, "top", INK)).toBeCloseTo(ink, 3)
   })
 
-  test("dark theme draws the band's dark ink on the page's dark paper", async ({ page }) => {
+  test("dark theme keeps straight edges and gives back their room", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("theme", "dark"))
     await page.goto("/")
     await expect(page.locator("html")).toHaveClass(/\bdark\b/)
-    await placeEdge(page, "top", 0.33)
-    await expect.poll(() => progress(page, "top")).toBe(1)
-    await expectDarkColours(page)
+    for (const side of ["top", "bottom"] as const) await expect(strip(page, side)).toBeHidden()
+    const pad = await page.locator("#approach").evaluate((el) => {
+      const cs = getComputedStyle(el)
+      // --section-y is a clamp(); resolve it to pixels on a probe.
+      const probe = document.createElement("div")
+      probe.style.height = "var(--section-y)"
+      document.body.append(probe)
+      const y = probe.getBoundingClientRect().height
+      probe.remove()
+      return { top: parseFloat(cs.paddingTop), bottom: parseFloat(cs.paddingBottom), y }
+    })
+    expect(Math.abs(pad.top - pad.y * 0.4)).toBeLessThanOrEqual(1)
+    expect(Math.abs(pad.bottom - pad.y * 0.6)).toBeLessThanOrEqual(1)
   })
 
-  test("switching theme on screen redraws in the new colours", async ({ page }) => {
+  test("switching theme on screen hides the edges, and back draws them again", async ({ page }) => {
     await page.goto("/")
     await placeEdge(page, "top", 0.33)
     await expect.poll(() => progress(page, "top")).toBe(1)
-    expect(await share(page, "top", PAPER, 6)).toBeGreaterThan(0.2)
     await page.getByRole("button", { name: /switch to dark/i }).first().click()
     await expect(page.locator("html")).toHaveClass(/\bdark\b/)
-    await expect.poll(() => share(page, "top", PAPER, 6)).toBeLessThan(0.01)
-    await expectDarkColours(page)
+    await expect(strip(page, "top")).toBeHidden()
+    await page.getByRole("button", { name: /switch to light/i }).first().click()
+    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/)
+    await expect(strip(page, "top")).toBeVisible()
+    await placeEdge(page, "top", 0.33)
+    await expect.poll(() => share(page, "top", INK)).toBeGreaterThan(0.35)
+    expect(await share(page, "top", PAPER)).toBeGreaterThan(0.2)
   })
 
   test("a resize never paints an empty strip", async ({ page }) => {
@@ -160,6 +164,15 @@ test.describe("on a desktop", () => {
     expect(after.top).toBeGreaterThanOrEqual(foot.bottom - 1)
   })
 
+  test("the band's foot leaves no more than a modest margin of ink", async ({ page }) => {
+    await page.goto("/")
+    const gap = await page.locator("#approach").evaluate((band) => {
+      const ledger = band.querySelector(".ledger")!
+      return band.getBoundingClientRect().bottom - ledger.getBoundingClientRect().bottom
+    })
+    expect(gap).toBeLessThan(300)
+  })
+
   test("hash link lands on the strip, under the nav", async ({ page }) => {
     await page.goto("/#approach")
     await expect.poll(() => progress(page, "top")).toBe(1)
@@ -186,10 +199,10 @@ test.describe("on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
-  test("the strip uses 12px cells and nothing runs off the screen", async ({ page }) => {
+  test("the strip uses 6px cells and nothing runs off the screen", async ({ page }) => {
     await page.goto("/")
     await placeEdge(page, "top", 0.5)
-    await expect(strip(page, "top")).toHaveAttribute("data-cell", "12")
+    await expect(strip(page, "top")).toHaveAttribute("data-cell", "6")
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })

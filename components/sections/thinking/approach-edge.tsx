@@ -2,21 +2,20 @@
 
 import { useEffect, useRef } from "react"
 import { useAmbientMode } from "@/hooks/use-ambient-still"
-import { edgeCells, edgeGlyph, edgeProgress } from "@/lib/ink-edge"
-import { STEP_TITLES } from "./approach-steps"
+import { edgeCells, edgeProgress } from "@/lib/ink-edge"
 
 /**
- * The Approach band opens and closes on a skyline of letter cells
- * (lib/ink-edge.ts). Each edge is a strip of the band's own padding: at the
- * top, ink rises through paper as the band arrives; at the foot, paper rises
- * into the ink as it leaves. The letters are the band's own step titles.
+ * The Approach band opens and closes on an ordered dither (lib/ink-edge.ts).
+ * Each edge is a strip of the band's own padding: at the top, ink rises
+ * through paper in a halftone screen as the band arrives; at the foot, paper
+ * rises into the ink as it leaves.
  *
  * Driven by scroll position alone, so scrolling back reverses it. Listens only
  * while a strip is near the screen. Reduced motion and a low battery hold one
- * finished frame. Decorative: aria-hidden.
+ * finished frame. On the night theme the band is too close to the page for a
+ * screen to read, so it keeps straight edges: the strips are hidden and draw
+ * nothing. Decorative: aria-hidden.
  */
-
-const TEXT = STEP_TITLES.join(" · ").toUpperCase() + " · "
 
 type Side = "top" | "bottom"
 // Where each edge's line has to climb to for the edge to be complete, as a
@@ -36,8 +35,8 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
 
     let paper = ""
     let ink = ""
-    let font = ""
-    let cell = 14
+    let dark = false
+    let cell = 8
     let w = 0
     let h = 0
     let drawn = -1
@@ -48,6 +47,7 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
       // The page's paper, from outside the band; the band's own ink.
       paper = getComputedStyle(document.body).backgroundColor
       ink = getComputedStyle(band).backgroundColor
+      dark = document.documentElement.classList.contains("dark")
       drawn = -1
     }
     const measure = () => {
@@ -55,44 +55,31 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
       const box = strip.getBoundingClientRect()
       w = box.width
       h = box.height
-      cell = innerWidth < 768 ? 12 : 14
+      cell = innerWidth < 768 ? 6 : 8
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const family = getComputedStyle(document.body).getPropertyValue("--ff-mono").trim()
-      font = `500 ${Math.round(cell * 0.72)}px ${family ? `${family}, ` : ""}ui-monospace, Menlo, monospace`
       strip.dataset.cell = String(cell)
       drawn = -1
     }
 
     // The base colour fills the strip; the advancing one rises from its foot.
     const draw = (p: number) => {
-      if (p === drawn || !w || !h) return
+      if (dark || p === drawn || !w || !h) return
       drawn = p
       strip.dataset.progress = String(p)
       const base = side === "top" ? paper : ink
       const rise = side === "top" ? ink : paper
       const cols = Math.ceil(w / cell)
       const rows = Math.ceil(h / cell)
-      const oy = h - rows * cell
+      // Whole pixels, so neighbouring cells meet without a seam.
+      const oy = Math.round(h - rows * cell)
       const g = edgeCells(cols, rows, p)
       ctx.fillStyle = base
       ctx.fillRect(0, 0, w, h)
       ctx.fillStyle = rise
       for (let r = 0; r < rows; r++)
-        for (let c = 0; c < cols; c++) if (g[r * cols + c] & 1) ctx.fillRect(c * cell, oy + r * cell, cell, cell)
-      ctx.font = font
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      for (let r = 0; r < rows; r++)
-        for (let c = 0; c < cols; c++) {
-          const v = g[r * cols + c]
-          if (!(v & 2)) continue
-          const ch = edgeGlyph(c, r, TEXT)
-          if (ch === " ") continue
-          ctx.fillStyle = v & 1 ? base : rise
-          ctx.fillText(ch, c * cell + cell / 2, oy + r * cell + cell / 2 + 0.5)
-        }
+        for (let c = 0; c < cols; c++) if (g[r * cols + c]) ctx.fillRect(c * cell, oy + r * cell, cell, cell)
     }
 
     const now = () => {
@@ -121,6 +108,8 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
     })
     ro.observe(strip)
     const mo = new MutationObserver(() => {
+      // Back from the night theme, the strip reappears and the resize
+      // observer measures and draws it.
       colours()
       schedule()
     })
@@ -131,7 +120,7 @@ function Edge({ side, mode }: { side: Side; mode: "live" | "still" | null }) {
     const io = new IntersectionObserver(
       (entries) => {
         const e = entries[entries.length - 1]
-        const near = e.isIntersecting && mode === "live"
+        const near = e.isIntersecting && mode === "live" && !dark
         if (near && !listening) {
           addEventListener("scroll", schedule, { passive: true })
           schedule()
