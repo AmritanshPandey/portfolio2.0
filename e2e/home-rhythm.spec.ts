@@ -97,6 +97,12 @@ test.describe("on a desktop", () => {
   })
 })
 
+test("Approach opens without a rule: the band's own edge divides it", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.locator("#approach .rule-ink")).toHaveCount(0)
+  await expect(page.locator("#insights .rule-ink")).toHaveCount(1)
+})
+
 test.describe("on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
@@ -163,6 +169,20 @@ test.describe("insights on a desktop", () => {
 test.describe("insights on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
+
+  test("every essay's summary shows in full", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("#insights").scrollIntoViewIfNeeded()
+    const cut = await page.locator("#insights .insight-more").evaluateAll((els) =>
+      els.map((m) => {
+        const box = (m.firstElementChild as HTMLElement).getBoundingClientRect().height
+        const text = (m.firstElementChild!.firstElementChild as HTMLElement).scrollHeight
+        return text - box
+      }),
+    )
+    expect(cut.length).toBeGreaterThan(0)
+    for (const c of cut) expect(c).toBeLessThanOrEqual(1)
+  })
 
   test("on a phone the header sits above the list", async ({ page }) => {
     await page.goto("/")

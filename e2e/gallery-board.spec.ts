@@ -106,6 +106,28 @@ test.describe("on a desktop", () => {
     await expect(link).toHaveAttribute("href", "/work/citizen-safety")
   })
 
+  test("the preview takes focus, shuts out the page, and hands focus back", async ({ page }) => {
+    await openBoard(page)
+    const opener = page.locator('button[data-tile="sos-sketch"]')
+    // The board's coded screens are inert pictures already; count them first.
+    const inertBefore = await page.evaluate(() => document.querySelectorAll("[inert]").length)
+    await opener.focus()
+    await page.keyboard.press("Enter")
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole("button", { name: "Close preview" }).last()).toBeFocused()
+    // Everything behind the preview is inert, so focus can't wander there.
+    expect(await page.evaluate(() => document.querySelector("main")!.closest("[inert]") !== null)).toBe(true)
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab")
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]') || document.activeElement === document.body)).toBe(true)
+    }
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+    await expect(opener).toBeFocused()
+    expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(inertBefore)
+  })
+
   test("filters dim, never remove", async ({ page }) => {
     await openBoard(page)
     await page.getByRole("button", { name: "Mobile", exact: true }).click()

@@ -1576,9 +1576,14 @@ html.intro-hero [data-hero-card] { animation-delay: 1380ms; }
   opacity: 1;
 }
 @media (hover: none) {
+  /* Plainly laid out: WebKit sizes a 1fr row a line short here and would cut
+     the summary's last line. */
   .insight-more {
-    grid-template-rows: 1fr;
+    display: block;
     opacity: 1;
+  }
+  .insight-more > * {
+    overflow: visible;
   }
 }
 /* Mid-scroll, a row the page slides under the pointer stays shut; the one
