@@ -18,19 +18,25 @@ This is item 6, the last of the visual-upgrade series. The owner wants a short i
 
 ## Where it doesn't play
 
-- Landing on any page other than the home page.
+- Landing on any page other than the home page, or on a link to one of its sections (`/#work`).
+- A tab opened in the background. It isn't marked seen, so it plays when the visitor opens the tab and loads the page again.
 - Reduced motion.
-- When there's no script or no storage (private modes that throw on `localStorage`). No blank screen is possible: the intro only exists once a script has said it should.
+- No script, or no storage (private modes that throw on `localStorage`). No blank screen is possible: the intro only exists once a script has said it should.
 - Any later visit in a browser that's seen it.
 
 ## How (decided)
 
-- **The decision, in the head script before first paint:** the inline `<head>` script that already adds `.js` also checks the conditions. If they hold, it marks `<html class="intro">` and records `localStorage["ap:intro"] = "1"` at once, so a reload mid-intro doesn't replay it. A returning visitor never sees a flash of ink.
-- **The overlay:** it's server-rendered in the home page, `display: none` unless `html.intro`. CSS does all the motion, as transform and opacity only.
-- **The client piece:** a small component that, while `html.intro` is set:
-  - turns a click or key into a skip;
-  - removes the class when the lift ends, so a later client-side return home doesn't replay it.
-- **Tests:** the test suite marks the intro as seen for every test except the intro's own, so other tests never meet the ink.
+- **The decision, in the head script before first paint.** The inline `<head>` script that already adds `.js` also checks the conditions. If they hold, it records `localStorage["ap:intro"] = "1"` at once, so a reload mid-intro doesn't replay it. It then sets two classes:
+  - `html.intro` for the ink;
+  - `html.intro-hero` for the delays that make the nav and the hero wait for the lift.
+
+  A returning visitor never sees a flash of ink.
+- **The overlay is server-rendered in the layout,** outside `<main>`, whose transform would pin a fixed layer to the page. It's `display: none` unless `html.intro`. CSS draws all the motion, as transform and opacity only.
+- **A small inline script right after the overlay drives the running animations** (Web Animations API). It runs as the page is read, not after the app wakes up, so a slow phone behaves like a fast one:
+  - A click, key or wheel before the lift jumps the ink and everything landing under it forward to the lift, played a little faster.
+  - Once the ink is lifting, it carries on: it never drops back.
+  - When the lift ends, `intro` goes. `intro-hero` goes only once the hero has landed, because clearing a delay mid-flight snaps an animation to its end.
+- **The test suite marks the intro as seen for every test except the intro's own,** so other tests never meet the ink.
 
 ## Approaches considered
 

@@ -998,13 +998,7 @@ html.intro .first-intro {
   box-shadow: 0 2px 0 var(--accent);
   animation: intro-lift 420ms var(--ease-settle) 1000ms both;
 }
-html.intro-skip .first-intro {
-  animation: intro-lift-skip 300ms var(--ease-settle) both;
-}
 @keyframes intro-lift {
-  to { transform: translateY(calc(-100% - 4px)); }
-}
-@keyframes intro-lift-skip {
   to { transform: translateY(calc(-100% - 4px)); }
 }
 @keyframes intro-word {
@@ -1031,14 +1025,17 @@ html.intro-skip .first-intro {
   color: #A3A099;
   animation: intro-word 520ms var(--ease-out) 220ms both;
 }
-/* Under the ink the hero holds its first frame, then lands as it lifts. */
-html.intro [data-hero-atmosphere] { animation-delay: 1000ms; }
-html.intro [data-hero-rule] { animation-delay: 1100ms; }
-html.intro [data-hero-line] { animation-delay: 1140ms; }
-html.intro [data-hero-line="2"] { animation-delay: 1200ms; }
-html.intro [data-hero-line="3"] { animation-delay: 1260ms; }
-html.intro [data-hero-fade] { animation-delay: 1320ms; }
-html.intro [data-hero-card] { animation-delay: 1380ms; }
+/* Under the ink the hero (and the nav) hold their first frame, then land as
+   it lifts. A class of their own, cleared only once they've landed: clearing
+   a delay mid-flight would snap them to the end. */
+html.intro-hero .navbar-enter { animation-delay: 1000ms; }
+html.intro-hero [data-hero-atmosphere] { animation-delay: 1000ms; }
+html.intro-hero [data-hero-rule] { animation-delay: 1100ms; }
+html.intro-hero [data-hero-line] { animation-delay: 1140ms; }
+html.intro-hero [data-hero-line="2"] { animation-delay: 1200ms; }
+html.intro-hero [data-hero-line="3"] { animation-delay: 1260ms; }
+html.intro-hero [data-hero-fade] { animation-delay: 1320ms; }
+html.intro-hero [data-hero-card] { animation-delay: 1380ms; }
 
 /* The rest of the hero follows the statement closely: the whole landing is
    over in under 0.9s, so nobody waits on it. */

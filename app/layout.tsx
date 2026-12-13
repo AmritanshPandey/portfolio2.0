@@ -91,13 +91,15 @@ export default function RootLayout({
         />
         {/* The first-visit intro (first-visit-intro.tsx): decided here,
             before first paint, so a returning visitor never sees ink. Only a
-            first full load of the home page, never with reduced motion, and
-            never without storage to remember it by. Marked seen as it starts,
-            so a reload mid-intro doesn't replay it. */}
+            first full load of the home page (not a link to one of its
+            sections), only in a tab that's in view (a tab opened in the
+            background keeps it for when it's seen), never with reduced motion,
+            and never without storage to remember it by. Marked seen as it
+            starts, so a reload mid-intro doesn't replay it. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('ap:intro')){localStorage.setItem('ap:intro','1');document.documentElement.classList.add('intro')}}catch(e){}",
+              "try{if(location.pathname==='/'&&!location.hash&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('ap:intro')){localStorage.setItem('ap:intro','1');var d=document.documentElement;d.classList.add('intro','intro-hero')}}catch(e){}",
           }}
         />
       </head>
