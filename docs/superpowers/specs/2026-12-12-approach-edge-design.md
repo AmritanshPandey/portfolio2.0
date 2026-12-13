@@ -38,3 +38,7 @@ The owner pointed at cnsl404.com, where a light section gives way to a dark one 
 ## Left to the builder
 
 Noise shape, the loose-cell probability, and exact progress ranges, tuned by eye against the reference screenshots.
+
+## Removed 2026-12-13
+
+Neither the letter-cell skyline nor a halftone version looked right, and both cost room. The owner asked to keep it simple: the Approach band now has straight edges like the footer and the case study bands.

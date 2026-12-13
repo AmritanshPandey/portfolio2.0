@@ -25,9 +25,6 @@ interface SectionProps {
   /** "aside": from lg up, the header holds in a sticky side column (1–4)
    *  while the content runs beside it (5–12). Below lg, the usual stack. */
   layout?: "stack" | "aside"
-  /** Cell edges for an ink band (ApproachEdges): rendered on the section
-   *  itself, each padding grown by --ink-edge to make room for them. */
-  edges?: React.ReactNode
   children: React.ReactNode
   eyebrow?: string
   title?: string
@@ -49,7 +46,6 @@ export function Section({
   bg,
   space = "default",
   layout = "stack",
-  edges,
   children,
   eyebrow,
   title,
@@ -69,11 +65,10 @@ export function Section({
       )}
       // The ink band closes on its own colour, so it pads its foot as well.
       style={{
-        paddingTop: edges ? `calc(${SPACE[space]} + var(--ink-edge))` : SPACE[space],
-        paddingBottom: bg === "ink" ? (edges ? "calc(var(--section-y) + var(--ink-edge))" : "var(--section-y)") : undefined,
+        paddingTop: SPACE[space],
+        paddingBottom: bg === "ink" ? "var(--section-y)" : undefined,
       }}
     >
-      {edges}
       <div className="ledger">
         <div aria-hidden data-settle="rule" className="rule-ink" />
 
