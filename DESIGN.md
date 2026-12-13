@@ -108,14 +108,6 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   the sheet), and one section laid out aside (Insights, `Section
   layout="aside"`: the header sticky in columns 1–4, the list in 5–12). The
   rest stay plain sheets. Don't add a second of any of these to the home page.
-- That ink band opens and closes on a dithered edge (`ApproachEdges`, maths
-  in `lib/ink-edge.ts`): short strips of its own padding where ink rises
-  through paper in an ordered (Bayer) halftone screen as it arrives, and
-  paper rises into ink as it leaves. Square cells only, no letters. Tied to
-  scroll position, never to time; still under reduced motion. On the night
-  theme the band is too close to the page for a screen to read, so it keeps
-  straight edges and the strips' room goes. It's the only edge of its kind:
-  the footer and case study bands keep straight edges.
 - The gallery is a board on a desktop pointer (`GalleryBoard`, maths in
   `lib/gallery-board.ts`): a full-bleed frame onto loose columns of the real
   pictures and coded screens the studies already draw, dragged around with a

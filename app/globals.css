@@ -123,10 +123,6 @@
   --col-gap: clamp(16px, 1.7vw, 28px);
   --container: 1560px;
   --section-y: clamp(96px, 11vw, 184px);
-  /* The Approach band's cell edges (approach-edge.tsx). */
-  --ink-edge: clamp(56px, 7vw, 112px);
-  /* The page's own paper, resolved here so it survives inside the ink band. */
-  --page-paper: var(--background);
   --measure: 64ch;
   --nav-h: 64px;
 
@@ -932,31 +928,6 @@
   .hero-statement {
     font-size: min(6vw, 6.25rem);
   }
-}
-
-/* The ink band's cell edges: strips of its own padding, drawn on a canvas.
-   Before the canvas draws, the top strip shows the page's paper, so the band
-   starts on a straight edge rather than flashing ink. */
-.ink-edge {
-  position: absolute;
-  inset-inline: 0;
-  height: var(--ink-edge);
-  pointer-events: none;
-}
-.ink-edge-top {
-  top: 0;
-  background: var(--page-paper);
-}
-.ink-edge-bottom {
-  bottom: 0;
-}
-/* On the night theme the band sits too close to the page for a screen to
-   read: straight edges, and the strips' room goes with them. */
-.dark {
-  --ink-edge: 0px;
-}
-.dark .ink-edge {
-  display: none;
 }
 
 /* Approach's heading: the home page's one oversized word, set like the hero

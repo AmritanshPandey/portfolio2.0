@@ -3,7 +3,6 @@ import AdvisorySection from "@/components/sections/about/mentorship"
 import InsightsSection from "@/components/sections/articles/insights"
 import Hero from "@/components/sections/hero/hero"
 import ProductDesignApproachSection from "@/components/sections/thinking/product-design"
-import { ApproachEdges } from "@/components/sections/thinking/approach-edge"
 import CaseStudy from "@/components/sections/work/case-study"
 import ExplorationsSection from "@/components/sections/work/exploration"
 import { Section } from "@/components/shared/section"
@@ -40,7 +39,7 @@ export default function Page() {
 
       {/* ───────────────── APPROACH ───────────────── */}
       {/* Heading + intro live inside the deck (two-column), so no Section header here. */}
-      <Section id="approach" bg="ink" space="snug" edges={<ApproachEdges />}>
+      <Section id="approach" bg="ink" space="snug">
         <ProductDesignApproachSection />
       </Section>
 
