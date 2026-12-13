@@ -1581,6 +1581,26 @@
   }
 }
 
+/* Gallery: the interface board on a desktop pointer, the grid everywhere
+   else (phones, iPads, narrow windows, reduced motion). Decided in CSS on
+   the server-rendered page, so nothing jumps once it loads. */
+.gallery-board-only { display: none; }
+@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-board-only { display: block; }
+  .gallery-grid-only { display: none; }
+}
+.gallery-board-frame {
+  cursor: grab;
+  border-block: 1px solid var(--border);
+  /* The ledger's ruled ground, one cell per 48px. */
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.gallery-board-frame[data-dragging] { cursor: grabbing; }
+.gallery-board-frame[data-dragging] [data-tile] { cursor: grabbing; }
+
 /* Once the live sheet has painted it owns the dots, whatever the media query
    above decided: the static grid never sits under it. */
 [data-hero-field][data-live] .hero-dots { display: none; }

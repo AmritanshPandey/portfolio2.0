@@ -1,7 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import {
   IconDeviceDesktop,
@@ -14,102 +15,16 @@ import clsx from "clsx"
 import { BrowserFrame } from "@/components/case-study/browser-frame"
 import { IphoneFrame } from "@/components/shared/iphone-frame"
 import { GalleryAscii } from "./gallery-ascii"
+import { BOARD_COLUMNS, type BoardTile, type CodedTile } from "./board-tiles"
+import { GalleryBoard, type GalleryBoardHandle } from "./gallery-board"
+import { CATEGORIES, SHOTS, type Shot, type ShotCategory } from "./shots"
 
-type ShotCategory = "All" | "Web App" | "Systems" | "Mobile"
+const BOARD_TILES = BOARD_COLUMNS.flatMap((c) => c.tiles)
 
-type Shot = {
-  title: string
-  category: Exclude<ShotCategory, "All">
-  description: string
-  image: string
-  href: string
-  format: "Desktop" | "Mobile" | "System"
-  year: string
-  tags: string[]
-  featured?: boolean
-  /** No real screens yet: kept here, left out of the board. */
-  hidden?: boolean
-}
+/** What the preview shows: a real picture, or one of the studies' coded screens. */
+type Opened = Shot | CodedTile
+const isCoded = (o: Opened): o is CodedTile => "kind" in o && o.kind === "coded"
 
-const CATEGORIES: ShotCategory[] = ["All", "Web App", "Systems", "Mobile"]
-
-const ALL_SHOTS: Shot[] = [
-  {
-    title: "PartnerBank Demo Builder",
-    category: "Systems",
-    description: "A configurable demo surface for assembling bank narratives without rebuilds.",
-    image: "/assets/images/gallery/partnerbank.webp",
-    href: "/work/white-label-rfp",
-    format: "System",
-    year: "2025",
-    tags: ["RFP", "Config", "Scale"],
-    featured: true,
-  },
-  {
-    title: "Commerce Operations Hub",
-    category: "Web App",
-    description: "Shared catalog, campaign, checkout, and reporting patterns for D2C teams.",
-    image: "/assets/images/gallery/honasa.webp",
-    href: "/work/d2c-platform",
-    format: "Desktop",
-    year: "2024",
-    tags: ["Commerce", "Ops", "Checkout"],
-  },
-  {
-    title: "Fintech AI Interface System",
-    category: "Systems",
-    description: "Finance surfaces for classification, review queues, metrics, and risk decisions.",
-    image: "/assets/images/gallery/fintech-system.webp",
-    href: "/systems/fintech-ai-interface",
-    format: "System",
-    year: "2026",
-    tags: ["Fintech", "AI", "Components"],
-  },
-  {
-    title: "Sneaker Commerce Drop",
-    category: "Mobile",
-    description: "A high-intent shopping flow with discovery, drops, and purchase confidence cues.",
-    image: "/assets/images/work/sneaker-commerce.jpg",
-    href: "/explorations/sneakers-commerce",
-    format: "Mobile",
-    year: "2024",
-    tags: ["Retail", "Drops", "Mobile"],
-    hidden: true,
-  },
-  {
-    title: "Weather Skincare Planner",
-    category: "Mobile",
-    description: "A daily routine interface that adapts recommendations to weather and skin context.",
-    image: "/assets/images/work/skincare-planner.jpg",
-    href: "/explorations/weather-skincare",
-    format: "Mobile",
-    year: "2024",
-    tags: ["Wellness", "Routine", "Forecast"],
-    hidden: true,
-  },
-  {
-    title: "Execution Planning System",
-    category: "Web App",
-    description: "Goal, week, and review loops shaped into one execution workspace.",
-    image: "/assets/images/gallery/planr.webp",
-    href: "/explorations/personal-execution-system",
-    format: "Desktop",
-    year: "2025",
-    tags: ["Planning", "Goals", "Review"],
-  },
-  {
-    title: "Design Tokens Workspace",
-    category: "Systems",
-    description: "Token, component, and template foundations for repeatable production.",
-    image: "/assets/images/gallery/email-builder.webp",
-    href: "/work/email-builder",
-    format: "System",
-    year: "2024",
-    tags: ["Tokens", "Templates", "Email"],
-  },
-]
-
-const SHOTS = ALL_SHOTS.filter((shot) => !shot.hidden)
 
 function FormatIcon({ format }: { format: Shot["format"] }) {
   if (format === "Mobile") {
@@ -128,6 +43,18 @@ function FormatIcon({ format }: { format: Shot["format"] }) {
  * device, desktop work in browser chrome, and systems stay unframed so
  * dense boards get the full canvas.
  */
+function CodedPreview({ tile }: { tile: CodedTile }) {
+  return (
+    <div className="relative flex min-h-[52vh] items-center justify-center overflow-auto bg-black p-4 sm:p-8 lg:min-h-[78vh]">
+      <div className={clsx("w-full p-6", tile.ground)} style={{ maxWidth: tile.plate }}>
+        <div role="img" aria-label={tile.description}>
+          <div inert>{tile.node}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ShotPreview({ shot }: { shot: Shot }) {
   if (shot.format === "Mobile") {
     return (
@@ -240,13 +167,16 @@ function ShotCard({
 
 export function UiDesignGallery() {
   const [activeCategory, setActiveCategory] = useState<ShotCategory>("All")
-  const [selectedShot, setSelectedShot] = useState<Shot | null>(null)
+  const [selectedShot, setSelectedShot] = useState<Opened | null>(null)
 
   const filteredShots = useMemo(() => {
     if (activeCategory === "All") return SHOTS
     return SHOTS.filter((shot) => shot.category === activeCategory)
   }, [activeCategory])
   const featuredShot = SHOTS.find((shot) => shot.featured) ?? SHOTS[0]
+  const boardCount = activeCategory === "All" ? BOARD_TILES.length : BOARD_TILES.filter((t) => t.category === activeCategory).length
+  const boardRef = useRef<GalleryBoardHandle>(null)
+  const openTile = (tile: BoardTile) => setSelectedShot(tile.kind === "coded" ? tile : (SHOTS.find((s) => s.title === tile.title) ?? null))
 
   useEffect(() => {
     if (!selectedShot) return
@@ -351,12 +281,26 @@ export function UiDesignGallery() {
             ))}
           </div>
 
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="gallery-grid-only text-sm font-medium text-muted-foreground">
             {filteredShots.length} {filteredShots.length === 1 ? "shot" : "shots"}
           </p>
+          <div className="gallery-board-only">
+            <div className="flex items-center gap-6">
+              <p className="text-sm font-medium text-muted-foreground">
+                {boardCount} {boardCount === 1 ? "shot" : "shots"}
+              </p>
+              <button
+                type="button"
+                onClick={() => boardRef.current?.reset()}
+                className="ledger-label underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+              >
+                Reset view
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+        <div data-gallery-grid className="gallery-grid-only grid gap-x-6 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
           {filteredShots.map((shot) => (
             <ShotCard
               key={shot.title}
@@ -366,6 +310,10 @@ export function UiDesignGallery() {
           ))}
         </div>
       </section>
+
+      <div className="gallery-board-only pb-16 md:pb-24">
+        <GalleryBoard ref={boardRef} columns={BOARD_COLUMNS} active={activeCategory} onOpen={openTile} />
+      </div>
 
       {selectedShot && typeof document !== "undefined" ? createPortal(
         <div
@@ -382,13 +330,13 @@ export function UiDesignGallery() {
           />
 
           <div className="relative grid max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-neutral-950 shadow-[0_32px_120px_rgba(0,0,0,0.72)] lg:grid-cols-[minmax(0,1fr)_320px]">
-            <ShotPreview shot={selectedShot} />
+            {isCoded(selectedShot) ? <CodedPreview tile={selectedShot} /> : <ShotPreview shot={selectedShot} />}
 
             <aside className="border-t border-white/10 bg-neutral-950 p-5 text-white lg:border-l lg:border-t-0 lg:p-6">
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
                   <p className="mb-2 font-mono text-[11px] text-white/60">
-                    {selectedShot.category} / {selectedShot.year}
+                    {selectedShot.category} / {isCoded(selectedShot) ? selectedShot.study : selectedShot.year}
                   </p>
                   <h2 id="gallery-preview-title" className="text-xl font-semibold leading-tight">
                     {selectedShot.title}
@@ -407,7 +355,16 @@ export function UiDesignGallery() {
 
               <p className="text-sm leading-6 text-white/68">{selectedShot.description}</p>
 
-              <p className="mt-5 font-mono text-[11px] text-white/70">{selectedShot.tags.join(" · ")}</p>
+              {isCoded(selectedShot) ? (
+                <Link
+                  href={selectedShot.studyHref}
+                  className="mt-5 inline-flex min-h-6 items-center text-sm font-semibold text-white underline underline-offset-4 transition-colors duration-300 hover:text-accent"
+                >
+                  Open the study
+                </Link>
+              ) : (
+                <p className="mt-5 font-mono text-[11px] text-white/70">{selectedShot.tags.join(" · ")}</p>
+              )}
 
               <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 p-4">
                 <p className="mb-1 text-xs text-white/45">Format</p>
