@@ -16,6 +16,7 @@ import { ReducedMotion } from "@/components/shared/reduced-motion"
 import { Analytics } from "@vercel/analytics/next"
 import clsx from "clsx"
 import { SITE_URL } from "@/lib/site"
+import { FirstVisitIntro } from "@/components/sections/hero/first-visit-intro"
 
 // Ledger type: one family, two voices. Archivo's width axis carries the
 // hierarchy (expanded display, normal reading text); Martian Mono sets every
@@ -88,6 +89,19 @@ export default function RootLayout({
             __html: "document.documentElement.classList.add('js')",
           }}
         />
+        {/* The first-visit intro (first-visit-intro.tsx): decided here,
+            before first paint, so a returning visitor never sees ink. Only a
+            first full load of the home page (not a link to one of its
+            sections), only in a tab that's in view (a tab opened in the
+            background keeps it for when it's seen), never with reduced motion,
+            and never without storage to remember it by. Marked seen as it
+            starts, so a reload mid-intro doesn't replay it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(location.pathname==='/'&&!location.hash&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('ap:intro')){localStorage.setItem('ap:intro','1');var d=document.documentElement;d.classList.add('intro','intro-hero')}}catch(e){}",
+          }}
+        />
       </head>
       <body
         className={clsx(
@@ -127,6 +141,9 @@ export default function RootLayout({
             >
               Skip to content
             </a>
+
+            {/* The first-visit intro: hidden unless the head script chose it. */}
+            <FirstVisitIntro />
 
             {/* Navbar */}
             <Navbar />

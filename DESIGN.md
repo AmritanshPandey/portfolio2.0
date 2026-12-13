@@ -176,6 +176,14 @@ instantly. Nothing else may start a view transition: no Suspense or
 `next/dynamic` under the root layout. Page transitions finish within 0.7s
 (`e2e/motion.spec.ts`).
 
+The first visit plays the wipe once, as an intro (`first-visit-intro.tsx`):
+the home page opens under the same ink with the name, then the ink lifts off
+with its ultramarine line as the hero lands, about 1.5s in all. Any click,
+key or wheel lifts it at once. Only on a first full load of the home page,
+never under reduced motion, never twice in a browser (`ap:intro` in local
+storage, decided by the head script before first paint). It's the site's only
+intro: no loaders, no counters.
+
 Arrows (↗) mean the link leaves the site: another site, an email, a file.
 Links within the site carry none; they answer hover by underlining or turning
 ultramarine. A small mono label sits above a heading only when it carries
