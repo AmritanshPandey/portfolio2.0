@@ -25,6 +25,9 @@ interface SectionProps {
   /** "aside": from lg up, the header holds in a sticky side column (1–4)
    *  while the content runs beside it (5–12). Below lg, the usual stack. */
   layout?: "stack" | "aside"
+  /** The ink rule that opens the section. The ink band's own edge already
+   *  divides it from the page, so Approach goes without one. */
+  rule?: boolean
   children: React.ReactNode
   eyebrow?: string
   title?: string
@@ -46,6 +49,7 @@ export function Section({
   bg,
   space = "default",
   layout = "stack",
+  rule = true,
   children,
   eyebrow,
   title,
@@ -70,7 +74,7 @@ export function Section({
       }}
     >
       <div className="ledger">
-        <div aria-hidden data-settle="rule" className="rule-ink" />
+        {rule && <div aria-hidden data-settle="rule" className="rule-ink" />}
 
         {title && layout === "aside" ? (
           <div className="ledger-grid mt-5 gap-y-12 md:mt-6 md:gap-y-20">

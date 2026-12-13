@@ -39,7 +39,7 @@ export default function Page() {
 
       {/* ───────────────── APPROACH ───────────────── */}
       {/* Heading + intro live inside the deck (two-column), so no Section header here. */}
-      <Section id="approach" bg="ink" space="snug">
+      <Section id="approach" bg="ink" space="snug" rule={false}>
         <ProductDesignApproachSection />
       </Section>
 

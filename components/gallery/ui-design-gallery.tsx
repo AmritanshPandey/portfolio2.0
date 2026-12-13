@@ -178,6 +178,28 @@ export function UiDesignGallery() {
   const boardRef = useRef<GalleryBoardHandle>(null)
   const openTile = (tile: BoardTile) => setSelectedShot(tile.kind === "coded" ? tile : (SHOTS.find((s) => s.title === tile.title) ?? null))
 
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const isOpen = selectedShot !== null
+
+  // While the preview is open, the page behind it is inert (no focus, no
+  // screen reader), focus starts on Close, and closing hands focus back to
+  // whatever opened it.
+  useEffect(() => {
+    if (!isOpen) return
+    const opener = document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    const behind = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== dialog && !el.inert,
+    )
+    behind.forEach((el) => (el.inert = true))
+    closeRef.current?.focus({ preventScroll: true })
+    return () => {
+      behind.forEach((el) => (el.inert = false))
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [isOpen])
+
   useEffect(() => {
     if (!selectedShot) return
 
@@ -317,6 +339,7 @@ export function UiDesignGallery() {
 
       {selectedShot && typeof document !== "undefined" ? createPortal(
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-preview-title"
@@ -344,6 +367,7 @@ export function UiDesignGallery() {
                 </div>
 
                 <button
+                  ref={closeRef}
                   type="button"
                   onClick={() => setSelectedShot(null)}
                   aria-label="Close preview"
