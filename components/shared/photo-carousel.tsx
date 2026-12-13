@@ -98,14 +98,16 @@ export default function PhotoCarousel({
           <span className="ml-3">{captions[index % captions.length]}</span>
         </p>
 
-        <div className="flex items-center gap-1.5">
+        {/* On touch, each dot gets a 24px target, spaced so targets don't overlap;
+            a fine pointer keeps the tight row. */}
+        <div className="flex items-center gap-1.5 pointer-coarse:gap-4">
           {photos.map((_, i) => (
             <button
               key={i}
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Go to photo ${i + 1}`}
-              className="group/tick -m-1 p-1"
+              className="group/tick -m-1 p-1 pointer-coarse:-m-2 pointer-coarse:p-2"
             >
               <span
                 className={clsx(

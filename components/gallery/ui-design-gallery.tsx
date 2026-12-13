@@ -335,7 +335,7 @@ export function UiDesignGallery() {
                 type="button"
                 onClick={() => setActiveCategory(category)}
                 className={clsx(
-                  "ledger-label relative pb-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "ledger-label relative pb-1 pointer-coarse:min-h-6 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   activeCategory === category ? "text-foreground" : "hover:text-foreground"
                 )}
               >

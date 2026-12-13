@@ -51,7 +51,7 @@ export function ArticlesIndex({ articles }: { articles: ArticleItem[] }) {
                   aria-pressed={selected}
                   onClick={() => setActive(category)}
                   className={clsx(
-                    "ledger-label relative pb-1 transition-colors duration-200",
+                    "ledger-label relative pb-1 pointer-coarse:min-h-6 transition-colors duration-200",
                     selected ? "text-foreground" : "hover:text-foreground",
                   )}
                 >
@@ -87,7 +87,7 @@ export function ArticlesIndex({ articles }: { articles: ArticleItem[] }) {
                 <div className="col-span-12 min-w-0 md:col-span-8">
                   <h2
                     className={clsx(
-                      "font-[760] leading-[1.02] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_108] text-balance",
+                      "font-[760] leading-[1.02] tracking-[-0.03em] text-foreground [font-variation-settings:'wdth'_108] text-balance transition-colors duration-300 group-hover:text-accent",
                       lead ? "text-[clamp(1.875rem,4vw,3.75rem)]" : "text-[clamp(1.375rem,2.4vw,2.25rem)]",
                     )}
                   >

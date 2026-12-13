@@ -46,10 +46,16 @@ export function StudyNext() {
           )}
         </Link>
         <div className="mt-10 flex flex-wrap items-baseline gap-x-8 gap-y-3 border-t border-border pt-5">
-          <Link href="/#work" className="ledger-label text-foreground">
+          <Link
+            href="/#work"
+            className="ledger-label inline-flex min-h-6 items-center text-foreground underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+          >
             All work
           </Link>
-          <a href={EMAIL_HREF} className="ledger-label">
+          <a
+            href={EMAIL_HREF}
+            className="ledger-label inline-flex min-h-6 items-center underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+          >
             {EMAIL}
           </a>
         </div>
