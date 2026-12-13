@@ -3,7 +3,16 @@ import { E2E_PORT } from "./e2e/constants"
 
 export default defineConfig({
   testDir: "e2e",
-  use: { baseURL: `http://localhost:${E2E_PORT}` },
+  use: {
+    baseURL: `http://localhost:${E2E_PORT}`,
+    // Every test is a visitor who has already seen the first-visit intro, so
+    // the ink never covers what a test is looking at. e2e/intro.spec.ts
+    // starts as a stranger.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${E2E_PORT}`, localStorage: [{ name: "ap:intro", value: "1" }] }],
+    },
+  },
   // WebKit is Safari's engine: the hero's live sheet has to hold up there too.
   projects: [
     // Headless Chromium draws WebGL in software (SwiftShader) unless told to

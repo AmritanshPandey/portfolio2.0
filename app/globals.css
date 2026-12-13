@@ -977,6 +977,69 @@
   animation-delay: 160ms;
 }
 
+/* The first-visit intro (first-visit-intro.tsx, spec
+   docs/superpowers/specs/2026-12-13-first-visit-intro-design.md): the page
+   wipe's ink, played once on arrival. The screen opens under ink with the
+   name, which lifts off the top led by the ultramarine line, and the hero
+   lands as it's uncovered. Shown only while the head script's html.intro
+   is set; transform and opacity only. */
+.first-intro { display: none; }
+html.intro .first-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #101010;
+  color: #ECEAE4;
+  box-shadow: 0 2px 0 var(--accent);
+  animation: intro-lift 420ms var(--ease-settle) 1000ms both;
+}
+html.intro-skip .first-intro {
+  animation: intro-lift-skip 300ms var(--ease-settle) both;
+}
+@keyframes intro-lift {
+  to { transform: translateY(calc(-100% - 4px)); }
+}
+@keyframes intro-lift-skip {
+  to { transform: translateY(calc(-100% - 4px)); }
+}
+@keyframes intro-word {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+.first-intro-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 7vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  /* Condensed on phones, expanded from md: the hero statement's own rule. */
+  font-variation-settings: "wdth" 88;
+  text-align: center;
+  padding-inline: var(--gutter);
+  animation: intro-word 520ms var(--ease-out) 120ms both;
+}
+@media (min-width: 768px) {
+  .first-intro-name { font-variation-settings: "wdth" 112; }
+}
+.first-intro-role {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: #A3A099;
+  animation: intro-word 520ms var(--ease-out) 220ms both;
+}
+/* Under the ink the hero holds its first frame, then lands as it lifts. */
+html.intro [data-hero-atmosphere] { animation-delay: 1000ms; }
+html.intro [data-hero-rule] { animation-delay: 1100ms; }
+html.intro [data-hero-line] { animation-delay: 1140ms; }
+html.intro [data-hero-line="2"] { animation-delay: 1200ms; }
+html.intro [data-hero-line="3"] { animation-delay: 1260ms; }
+html.intro [data-hero-fade] { animation-delay: 1320ms; }
+html.intro [data-hero-card] { animation-delay: 1380ms; }
+
 /* The rest of the hero follows the statement closely: the whole landing is
    over in under 0.9s, so nobody waits on it. */
 [data-hero-fade] {
@@ -1804,6 +1867,9 @@ html[data-nav="study"]::view-transition-new(root) {
   ::view-transition-new(*) {
     animation: none !important;
   }
+  /* No intro either (the head script already skips it; this is the backstop). */
+  .first-intro { display: none !important; }
+
   /* No wipe: with nothing animating, the ink would sit over the screen. */
   ::view-transition-group(ink-wipe) {
     display: none !important;
