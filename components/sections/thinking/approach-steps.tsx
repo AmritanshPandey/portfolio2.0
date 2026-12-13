@@ -95,7 +95,9 @@ export function ApproachSteps() {
         aria-hidden
         // Faded out at the top and foot, so the field rises out of the page
         // and sinks back into it rather than starting at a hard edge.
-        className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_84%,transparent)]"
+        // Touch screens get a still frame of it, which reads as noise, so
+        // the stage (and the illustration's slot) is left out there.
+        className="approach-stage absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_84%,transparent)]"
       >
         <AsciiField motifs={motifs} cell={6} ramp={RAMP} fps={20} className="absolute inset-0" />
       </div>
@@ -111,7 +113,7 @@ export function ApproachSteps() {
         </div>
 
         {/* Where the illustration is drawn. Empty: the field paints it. */}
-        <div ref={slotRef} aria-hidden className="col-span-12 h-[320px] sm:h-[420px] lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:h-[min(72svh,660px)]" />
+        <div ref={slotRef} aria-hidden className="approach-stage col-span-12 h-[320px] sm:h-[420px] lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:h-[min(72svh,660px)]" />
 
         <div ref={cardRef} className="pointer-events-auto col-span-12 self-center lg:col-span-5 lg:col-start-8 lg:row-start-2">
           <GlassPlate className="approach-glass p-5 sm:p-6 md:p-7">
@@ -121,18 +123,14 @@ export function ApproachSteps() {
                   key={s.q}
                   data-settle
                   style={{ ["--i" as string]: i + 2 }}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-border py-3.5 first:pt-0 last:pb-0 [&:not(:last-child)]:border-b"
+                  className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 border-border py-4 first:pt-0 last:pb-0 md:grid-cols-[5rem_minmax(0,1fr)] md:gap-x-5 md:py-5 [&:not(:last-child)]:border-b"
                 >
-                  <span aria-hidden className="ledger-label pt-[0.3em] text-accent">
+                  <span aria-hidden className="approach-step-n pt-[0.08em]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.015em] text-foreground md:text-lg">
-                      {s.q}
-                    </h3>
-                    <p className="mt-1 text-[14px] leading-[1.5] text-muted-foreground text-pretty md:text-[15px]">
-                      {s.body}
-                    </p>
+                    <h3 className="approach-step-title text-foreground">{s.q}</h3>
+                    <p className="approach-step-body mt-2">{s.body}</p>
                   </div>
                 </li>
               ))}

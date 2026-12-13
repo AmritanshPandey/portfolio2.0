@@ -31,6 +31,8 @@ export default function Page() {
         id="explorations"
         bg="muted"
         space="snug"
+        rule={false}
+        foot="tight"
         title="Explorations"
         description="Self-directed work: product ideas and reusable systems, outside client constraints."
       >
@@ -51,6 +53,7 @@ export default function Page() {
         id="insights"
         bg="muted"
         space="tight"
+        rule={false}
         layout="aside"
         title="Insights"
         description="Short essays on systems, incentives, risk, AI trust, and decision-making."
