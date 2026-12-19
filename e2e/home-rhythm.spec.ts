@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from "@playwright/test"
 
 // The home page's rhythm (docs/superpowers/specs/2026-12-09-home-rhythm-design.md):
-// Approach is the one ink band, with its word set huge; Insights holds its
+// Approach is the one blue band of the page itself; Insights holds its
 // header at the side while the essays pass; the rest stay quiet paper.
 
 const bg = (page: Page, selector: string) =>
@@ -19,9 +19,9 @@ const oneLine = (page: Page, selector: string) =>
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test("approach is the ink band", async ({ page }) => {
+  test("approach is the blue band", async ({ page }) => {
     await page.goto("/")
-    expect(await bg(page, "#approach")).toBe("rgb(16, 16, 16)")
+    expect(await bg(page, "#approach")).toBe("rgb(46, 60, 255)")
   })
 
   test("the approach heading is set like every other section title", async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe("on a desktop", () => {
     await expect(page.locator("#approach h2")).toHaveClass(/type-section-title/)
   })
 
-  test("the scene draws light glyphs on ink", async ({ page }) => {
+  test("the scene draws light glyphs on blue", async ({ page }) => {
     await page.goto("/")
     await page.locator("#approach").scrollIntoViewIfNeeded()
     await expect
@@ -92,7 +92,7 @@ test.describe("on a desktop", () => {
     await page.addInitScript(() => localStorage.setItem("theme", "dark"))
     await page.goto("/")
     await expect(page.locator("html")).toHaveClass(/\bdark\b/)
-    expect(await bg(page, "#approach")).toBe("rgb(26, 26, 25)")
+    expect(await bg(page, "#approach")).toBe("rgb(46, 60, 255)")
     expect(await bg(page, "#approach")).not.toBe(await bg(page, "body"))
   })
 })

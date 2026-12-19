@@ -189,8 +189,8 @@ export function AsciiField({
     const buildAtlas = () => {
       state.paper = !document.documentElement.classList.contains("dark")
       const style = getComputedStyle(canvas)
-      const base = toRGB(style.getPropertyValue("--text-muted").trim(), [92, 90, 85])
-      const hot = toRGB(style.getPropertyValue("--accent").trim(), [43, 53, 232])
+      const base = toRGB((style.getPropertyValue("--glyph") || style.getPropertyValue("--text-muted")).trim(), [92, 90, 85])
+      const hot = toRGB(style.getPropertyValue("--accent").trim(), [46, 60, 255])
       const sheet = document.createElement("canvas")
       sheet.width = glyphs.length * sw
       sheet.height = LEVELS * sh

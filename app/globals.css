@@ -71,8 +71,9 @@
 /* ─────────────────────────
    LEDGER · TOKENS
    Light is the default sheet: paper, ink, graphite, hairline rules and one
-   ultramarine accent used sparingly (an active state, a link, one mark).
-   Contrast (WCAG AA) on paper: ink 16.6, graphite 6.1, ultramarine 6.6.
+   ultramarine accent: the main action, a link, one mark, and two full
+   sections (.blue-band).
+   Contrast (WCAG AA) on paper: ink 16.6, graphite 6.1, ultramarine 5.8.
 ───────────────────────── */
 
 :root,
@@ -80,7 +81,7 @@
   --paper: #F2F0EB;
   --ink: #111111;
   --graphite: #5C5A55;
-  --ultramarine: #2B35E8;
+  --ultramarine: #2E3CFF;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -102,6 +103,9 @@
   --destructive: #B3261E;
   --destructive-foreground: #FFFFFF;
   --on-accent: #FFFFFF;
+  /* The main action (.btn-ink): the same solid blue in both themes. */
+  --action: #2E3CFF;
+  --on-action: #FFFFFF;
 
   --shadow-sm: none;
   --shadow-md: 0 1px 0 var(--border);
@@ -217,6 +221,43 @@
   --paper: #1A1A19;
   --surface-1: #222220;
   --border: #353430;
+}
+
+/* The blue band: Approach and the footer, set white on solid ultramarine, the
+   same in both themes. White on it is 6.5:1, the quieter text about 5:1.
+   Inside it the accent is white, since the blue is already the ground. */
+.blue-band {
+  --paper: #2E3CFF;
+  --ink: #FFFFFF;
+  --graphite: #DDE0FF;
+  --ultramarine: #FFFFFF;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --text-muted: var(--graphite);
+  --surface-1: #2532E6;
+  --surface-2: #1F2BD0;
+  --border: #6A74FF;
+  --rule-strong: var(--ink);
+  --ring: var(--ultramarine);
+  --accent: var(--ultramarine);
+  --on-accent: #2E3CFF;
+  --action: #FFFFFF;
+  --on-action: #2E3CFF;
+  --glyph: #9AA3FF; /* ASCII ground, held back so the white accents lead */
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: #2532E6;
+  --secondary-foreground: var(--ink);
+  --input: #2532E6;
+  --surface-hover: #2532E6;
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-rim: rgb(255 255 255 / 0.28);
+  --glass-shade: rgb(0 0 0 / 0.12);
+  --glass-line: rgb(0 0 0 / 0.1);
+  --glass-sheen: rgb(255 255 255 / 0.1);
+  --glass-sheen-hot: rgb(255 255 255 / 0.18);
+  --glass-rim-hot: rgb(255 255 255 / 0.6);
+  color-scheme: dark;
 }
 
 /* Product-UI mockups keep their own rounded geometry: the fintech kit and any
@@ -956,7 +997,7 @@
   font-size: 0.9375rem;
   line-height: 1.5;
   text-wrap: pretty;
-  color: color-mix(in oklab, var(--foreground) 68%, transparent);
+  color: var(--text-muted);
 }
 
 /* Approach's ASCII stage only moves under a mouse; on touch it would sit
@@ -1397,8 +1438,8 @@ html.intro-hero [data-hero-card] { animation-delay: 1380ms; }
     font-variant-numeric: tabular-nums slashed-zero;
   }
 
-  /* Controls: rectangles, not pills. Ink is the action; ultramarine is the
-     answer to hover. */
+  /* Controls: rectangles, not pills. Ultramarine is the action and ink the
+     answer to hover; on the blue band the action is white. */
   .btn-ink,
   .btn-line {
     display: inline-flex;
@@ -1419,10 +1460,11 @@ html.intro-hero [data-hero-card] { animation-delay: 1380ms; }
       transform var(--dur-1) var(--ease-settle);
   }
   .btn-ink {
-    background: var(--foreground);
-    color: var(--background);
+    background: var(--action);
+    color: var(--on-action);
   }
-  .btn-ink:hover { background: var(--accent); color: var(--on-accent); }
+  .btn-ink:hover { background: var(--foreground); color: var(--background); }
+  .blue-band .btn-ink:hover { background: #101010; color: #FFFFFF; }
   .btn-line {
     border: 1px solid var(--foreground);
     color: var(--foreground);
