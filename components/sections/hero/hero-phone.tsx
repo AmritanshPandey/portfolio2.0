@@ -34,7 +34,7 @@ function drawScreen(): HTMLCanvasElement {
   const ink = "#111111"
   const graphite = "#8a877f"
   const rule = "#e2ded5"
-  const blue = "#2B35E8"
+  const blue = "#2E3CFF"
   g.fillStyle = "#F8F7F3"
   g.fillRect(0, 0, 1024, 2048)
   // Status bar.

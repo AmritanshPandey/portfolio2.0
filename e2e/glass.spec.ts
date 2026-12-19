@@ -30,7 +30,7 @@ test("the nav bar is glass", async ({ page }) => {
   expect(isGlass(await material(page, "header"))).toBe(true)
 })
 
-test("the secondary action is glass and the primary stays solid ink", async ({ page }) => {
+test("the secondary action is glass and the primary stays solid", async ({ page }) => {
   await page.goto("/")
   const secondary = await material(page, "#hero a.btn-line")
   const primary = await material(page, "#hero a.btn-ink")
