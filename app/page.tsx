@@ -2,6 +2,7 @@ import AboutSection from "@/components/sections/about/about"
 import AdvisorySection from "@/components/sections/about/mentorship"
 import InsightsSection from "@/components/sections/articles/insights"
 import Hero from "@/components/sections/hero/hero"
+import { ProofStrip } from "@/components/sections/hero/proof-strip"
 import ProductDesignApproachSection from "@/components/sections/thinking/product-design"
 import CaseStudy from "@/components/sections/work/case-study"
 import ExplorationsSection from "@/components/sections/work/exploration"
@@ -13,6 +14,9 @@ export default function Page() {
 
       {/* ───────────────── HERO ───────────────── */}
       <Hero />
+
+      {/* ───────────────── PROOF ───────────────── */}
+      <ProofStrip />
 
       {/* ───────────────── WORK ───────────────── */}
       <Section
