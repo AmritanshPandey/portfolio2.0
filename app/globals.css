@@ -959,6 +959,21 @@
   color: color-mix(in oklab, var(--foreground) 68%, transparent);
 }
 
+/* The proof strip's figures: display type, expanded, tabular, so the four
+   read as one line of a statement. They answer hover in ultramarine. */
+.proof-figure {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 112;
+  font-weight: 800;
+  font-size: clamp(2.125rem, 4.4vw, 4.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-settle);
+}
+.proof-cell:hover .proof-figure { color: var(--accent); }
+
 /* Approach's ASCII stage only moves under a mouse; on touch it would sit
    still, so it is not shown there at all. */
 @media (hover: none) {

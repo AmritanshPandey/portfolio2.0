@@ -123,6 +123,12 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   rests at its end elsewhere. Every study opens with its frame growing
   into the product (`StudyOpening`); Agent Pay and Honasa keep their own
   pinned device scenes for The work.
+- The **proof strip** (`ProofStrip`) sits straight after the hero: four
+  outcomes set large in expanded display type, each in a hairline-ruled cell
+  that leads to its case study, then a mono line naming where the work was
+  done. Four across from lg, two by two below. Every figure is one a case
+  study already states (`lib/data/proof.ts`, checked by
+  `lib/proof.test.mjs`); none is added for the strip.
 - Selected work is a deck (`work-gallery.tsx`): one card per study, pinned
   under the nav a little lower than the last, so the next slides up over it
   and the edges beneath show. The stacking is CSS (sticky, md and up); on a
