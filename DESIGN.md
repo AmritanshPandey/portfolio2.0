@@ -234,8 +234,11 @@ files), rising in pitch down the page. Browsers hold all audio until a gesture,
 so it starts with the visitor's first click, tap or key press. The wave-mark
 square beside the theme toggle turns it off, and that choice is remembered
 across visits (localStorage). It only exists where rules can be plucked.
-One more sound uses the same plucked string and scale, softer than a rule: a
-click that sends a ring through the hero's dots sounds the lowest note. Sound
+One more sound is the hero's chime: a click that sends a ring through the
+hero's dots sounds a soft bell (a sine with quiet overtones, a gentle attack
+and a long, mellowing fade), each click the next note of a ten-note tune, and
+after ten a new tune; three tunes in turn (`lib/hero-chime.ts`). Every note is
+in the rules' scale, so a chime never clashes with a pluck. Sound
 answers the visitor's own hand, never the page moving by itself.
 Every animation has a `prefers-reduced-motion`
 path (the settle never arms, hero animations are off, the dot field is static,

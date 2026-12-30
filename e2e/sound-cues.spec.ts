@@ -9,15 +9,28 @@ test.beforeEach(async ({ page }) => {
     // Plugged in, so the live sheet doesn't stand down for a low battery.
     const battery = { charging: true, level: 1, addEventListener() {}, removeEventListener() {} }
     Object.defineProperty(navigator, "getBattery", { value: () => Promise.resolve(battery), configurable: true })
-    // Every note is one buffer source.
-    const w = window as unknown as { __notes: number }
+    // Every note is one buffer source (a pluck) or one oscillator (the
+    // hero's chime); each chime records its pitch.
+    const w = window as unknown as { __notes: number; __chimes: number[] }
     w.__notes = 0
+    w.__chimes = []
     const proto = window.AudioContext?.prototype
     if (!proto) return
     const create = proto.createBufferSource
     proto.createBufferSource = function (this: AudioContext) {
       w.__notes++
       return create.call(this)
+    }
+    const osc = proto.createOscillator
+    proto.createOscillator = function (this: AudioContext) {
+      w.__notes++
+      const node = osc.call(this)
+      const start = node.start.bind(node)
+      node.start = (...args: Parameters<OscillatorNode["start"]>) => {
+        w.__chimes.push(Math.round(node.frequency.value))
+        start(...args)
+      }
+      return node
     }
   })
 })
@@ -56,6 +69,23 @@ test("a click ring in the hero's dots sounds one soft note", async ({ page }) =>
   await page.mouse.click(glass.x + glass.width - 40, glass.y + 40)
   await page.waitForTimeout(200)
   expect(await notes(page)).toBe(atGlass)
+})
+
+test("each click in the dots plays the next note of a tune, a new tune every ten", async ({ page }) => {
+  await liveHero(page)
+  const y = await bandY(page)
+  await page.mouse.click(120, y) // the gesture that lets audio start
+  await page.waitForTimeout(300)
+  const chimes = () => page.evaluate(() => (window as unknown as { __chimes: number[] }).__chimes.slice())
+  const start = (await chimes()).length
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.click(200 + i * 40, y)
+    await page.waitForTimeout(90)
+  }
+  await expect.poll(async () => (await chimes()).length - start).toBe(12)
+  const played = (await chimes()).slice(start)
+  for (let i = 1; i < played.length; i++) expect(played[i], `click ${i}`).not.toBe(played[i - 1])
+  expect(new Set(played).size).toBeGreaterThan(3)
 })
 
 test("with sound off, a click ring is silent", async ({ page }) => {
