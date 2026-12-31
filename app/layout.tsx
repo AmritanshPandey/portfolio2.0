@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Amritansh Pandey | Senior UX Designer | Mastercard",
-    description: "6+ years building products end to end, from early demo to CPO stage.",
+    description: "6+ years building products end to end, from early demo to shipped product.",
   },
 }
 
