@@ -807,7 +807,7 @@ export default function ShowcasePage() {
           <Card data-cursor-card data-cursor-label="Open">
             <CardHeader>
               <CardTitle>Agent Pay</CardTitle>
-              <CardDescription>The demo the CPO used at Money20/20.</CardDescription>
+              <CardDescription>A working demo of Agent Pay.</CardDescription>
               <CardAction>
                 <Badge variant="secondary">Live</Badge>
               </CardAction>

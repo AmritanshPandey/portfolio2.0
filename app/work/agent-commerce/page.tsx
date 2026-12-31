@@ -16,7 +16,7 @@ const LAYERS = [
   {
     ref: "Layer 01 · Market problem",
     title: "AI agents are starting to buy things, and no one has defined what trust looks like.",
-    body: "ChatGPT, Claude, and Gemini are all adding commerce. People will hand purchases to an agent: flights, hotels, groceries, subscriptions. Mastercard still processes the payment, but in the background, unseen. With no checkout screen, how does it stay trusted and relevant?",
+    body: "AI assistants are all adding commerce. People will hand purchases to an agent: flights, hotels, groceries, subscriptions. Mastercard still processes the payment, but in the background, unseen. With no checkout screen, how does it stay trusted and relevant?",
   },
   {
     ref: "Layer 02 · Internal problem",
@@ -52,7 +52,7 @@ const INSIGHTS = [
   },
   {
     ref: "Insight 04 · Sensory channel",
-    finding: "When the screen belongs to ChatGPT, sound and touch are the only brand channels",
+    finding: "When the screen belongs to an AI assistant, sound and touch are the only brand channels",
     quote: "On someone else's surface, Mastercard has nowhere to put a logo. The brand has to live somewhere else.",
     change: "That moved sound and haptics from a nice-to-have to the main brand strategy for these environments.",
   },
@@ -94,30 +94,28 @@ const SENSES = [
     kind: "haptic" as const,
     name: "Haptics",
     desc: "Three haptic patterns for the three moments, each a different intensity and rhythm. Figma can't do haptics, so we built them outside it and tested regional variations.",
-    collab: "Collaboration · Haptic Labs",
+    collab: "Built with an outside haptics specialist",
   },
 ]
 
 const DEMO_FEATURES = [
-  { title: "React and Claude", desc: "Real AI responses, not a click-through script. It follows wherever the conversation goes." },
+  { title: "Real AI responses", desc: "Real AI responses, not a click-through script. It follows wherever the conversation goes." },
   { title: "Editable per meeting", desc: "Name, region, currency, and flight details can be set for whoever is in the room." },
-  { title: "Voice mode", desc: "ElevenLabs voice for hands-free demos and voice-first research." },
-  { title: "Runs on a phone", desc: "No laptop, no Figma login. The CPO opens it and demos live." },
+  { title: "Voice mode", desc: "A voice for hands-free demos and voice-first research." },
+  { title: "Runs on a phone", desc: "No laptop, no Figma login. It opens on a phone and demos live." },
 ]
 
 const STATEMENT = [
   { label: "Strategic direction", value: "Adopted", note: "silent guardian, company-wide" },
-  { label: "Events used", value: "3", note: "Money20/20 · Connections · McLaren" },
   { label: "Research flows", value: "6", note: "NAM · EU · South America" },
-  { label: "React demo", value: "2 weeks", note: "solo build · live in production" },
+  { label: "Silent guardian", value: "3", note: "moments Mastercard shows up" },
 ]
 
 const IMPACT_ROWS = [
   { what: "Internal team alignment", how: "Four teams went from duplicating flows to building from one shared toolkit. The drift stopped at the source." },
   { what: "Strategic direction adopted", how: "The silent guardian held up against Brand and became the agreed approach for Mastercard's role in agentic commerce." },
-  { what: "Executive demo capability", how: "The CPO and several SVPs can demo Agent Pay from their phones, with no designer and no Figma login needed." },
+  { what: "A demo anyone can give", how: "Agent Pay can be demoed from a phone, with no designer and no Figma login needed." },
   { what: "Multi-sensory research", how: "Six flows with real haptic and sound variations, tested across three regions. The first Mastercard research of its kind in agentic commerce, and it fed V2." },
-  { what: "External conversations", how: "The work has been used in live conversations with Google, ChatGPT, and merchant partners to show where Mastercard fits." },
   { what: "New brand dimension", how: "Multi-sensory design is now a Mastercard brand channel for agentic environments, an infrastructure decision the company has kept." },
 ]
 
@@ -236,16 +234,15 @@ export default function Page() {
         lede={
           <>
             Agentic commerce is payment without a payment screen. I built the research toolkit, the
-            multi-sensory trust framework, and the React demo the CPO used at Money20/20 to show Google and
-            ChatGPT where Mastercard fits.
+            multi-sensory trust framework, and a working React demo that shows where Mastercard fits when an AI
+            pays.
           </>
         }
         meta={{
           role: "Lead · Creative Studio",
           organisation: "Mastercard",
           timeline: "8+ months · ongoing, V2 in progress",
-          partners: "Haptic Labs · ElevenLabs",
-          platform: "React · Figma · Claude AI",
+          platform: "React · Figma",
         }}
         readTime="4 min read"
         aside={<WorkFrame slug="agent-commerce" />}
@@ -265,8 +262,8 @@ export default function Page() {
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="Agentic commerce is payment without a payment screen. With no checkout screen, how does Mastercard stay trusted and relevant?"
-          role="I built the research toolkit, the multi-sensory trust framework, and a working React app with a Claude backend in two weeks."
-          outcome="The silent guardian became the company-wide direction for Mastercard in agentic commerce, and the CPO demos it live from a phone at Money20/20."
+          role="I set the design direction for agentic commerce at Mastercard: the research toolkit, the multi-sensory trust framework, and a working React app with a live AI backend."
+          outcome="The silent guardian became Mastercard's direction for agentic commerce."
         />
       </div>
 
@@ -356,13 +353,13 @@ export default function Page() {
         index={3}
         label="The work"
         title="A demo that survives a live meeting."
-        lede="Figma prototypes fall apart the moment a meeting goes off-script. So I built a working React version of Agent Pay, powered by Claude, in two weeks, on top of a six-flow toolkit and a multi-sensory framework."
+        lede="Figma prototypes fall apart the moment a meeting goes off-script. So I built a working React version of Agent Pay, with a live AI backend, on top of a six-flow toolkit and a multi-sensory framework."
       >
         <section id="live-demo" aria-label="Live demo" className="scroll-mt-24">
           <StudyScreen
             refLabel="01 · Live demo"
-            title="Built in two weeks. Used by the CPO at Money20/20."
-            note="This is the white-labelled version. The Mastercard-branded build is the one the CPO uses with Google, ChatGPT, and merchant partners."
+            title="A working prototype, not a click-through."
+            note="This is the white-labelled version."
           >
             <div className="ledger-grid items-center gap-y-10">
               <div className="col-span-12 flex justify-center lg:col-span-5">
@@ -435,7 +432,7 @@ export default function Page() {
 
         <StudyScreen
           refLabel="04 · Multi-sensory framework"
-          title="When the screen belongs to ChatGPT, sound and touch carry the brand."
+          title="When the screen belongs to an AI assistant, sound and touch carry the brand."
           note="Visual branding has no persistent home on someone else's surface, so the three guardian moments each get a mark, a sound and a haptic pattern."
         >
           <div className="grid gap-x-[var(--col-gap)] gap-y-10 md:grid-cols-3">
@@ -464,13 +461,13 @@ export default function Page() {
             },
             {
               title: "React over Figma",
-              call: "The CPO needed to demo live from a phone with Google, ChatGPT, and merchant partners. I built a working React app with a Claude backend in two weeks, set per pitch, with ElevenLabs voice.",
+              call: "Agent Pay had to be demoed live from a phone, and Figma prototypes break the moment a meeting goes off-script. I built a working React app with a live AI backend, set per pitch, with a voice mode.",
               cost: "This was engineering, outside my role. I took it on because the problem needed it and I could do it.",
-              changed: "The CPO and several SVPs now demo Agent Pay from their phones at Money20/20, Mastercard Connections, and Innovate at McLaren HQ, with no designer in the room.",
+              changed: "Agent Pay can now be demoed from a phone, with no designer in the room.",
             },
             {
               title: "Real haptics for real research",
-              call: "Figma doesn't do haptics. I brought in Haptic Labs to build real haptics for the research: if touch is a trust signal, you have to test touch, not fake it.",
+              call: "Figma doesn't do haptics. I brought in an outside haptics specialist to build real haptics for the research: if touch is a trust signal, you have to test touch, not fake it.",
               cost: "Working with an outside partner added coordination and setup time.",
               changed: "The research found that haptic signals land differently by region, and it now feeds the V2 multi-sensory work.",
             },

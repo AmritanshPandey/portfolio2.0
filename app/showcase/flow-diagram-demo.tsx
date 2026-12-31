@@ -41,7 +41,7 @@ const ROOT: FlowNode = {
         {
           id: "work-agent",
           title: "Agent Pay",
-          subtitle: "Money20/20",
+          subtitle: "Live demo",
           status: "new",
           edgeLabel: "featured",
           children: [
