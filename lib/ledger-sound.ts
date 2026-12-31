@@ -8,6 +8,8 @@
  * short delay line), so there are no audio files to download.
  */
 
+import { chimeFreq } from "./hero-chime"
+
 const KEY = "ledger-sound"
 
 // Rules further down the page play higher notes, so a sweep through the
@@ -197,4 +199,55 @@ export function playNote(index: number, strength: number, pan: number, { muted =
   }
   node.connect(out)
   source.start()
+}
+
+/* ── The hero's chime ──────────────────────────────────────────────────── */
+
+// A soft bell for clicks in the hero's dots: a sine with a few quiet
+// overtones, a gentle attack and a long fade, its tone mellowing as it dies.
+// Each click plays the next note of a ten-note tune (lib/hero-chime.ts).
+const CHIME = { level: 0.55, attack: 0.015, release: 2.6, bright: 2400, dark: 650 }
+const CHIME_GAP_MS = 60
+
+let chimeWave: PeriodicWave | null = null
+let chimeCount = 0
+let chimeLast = -Infinity
+
+export function playChime(pan: number) {
+  const c = ctx
+  if (!isSoundOn() || !c || !out || c.state !== "running") return
+  const now = performance.now()
+  if (now - chimeLast < CHIME_GAP_MS) return
+  chimeLast = now
+
+  if (!chimeWave) {
+    // Harmonic weights: the fundamental, then soft overtones.
+    const real = new Float32Array([0, 0, 0, 0, 0])
+    const imag = new Float32Array([0, 1, 0.22, 0.07, 0.025])
+    chimeWave = c.createPeriodicWave(real, imag)
+  }
+  const t = c.currentTime
+  const osc = c.createOscillator()
+  osc.setPeriodicWave(chimeWave)
+  osc.frequency.value = chimeFreq(chimeCount++)
+
+  const tone = c.createBiquadFilter()
+  tone.type = "lowpass"
+  tone.frequency.setValueAtTime(CHIME.bright, t)
+  tone.frequency.exponentialRampToValueAtTime(CHIME.dark, t + CHIME.release)
+
+  const level = c.createGain()
+  level.gain.setValueAtTime(0.0001, t)
+  level.gain.linearRampToValueAtTime(CHIME.level, t + CHIME.attack)
+  level.gain.exponentialRampToValueAtTime(0.0001, t + CHIME.release)
+
+  let node: AudioNode = osc.connect(tone).connect(level)
+  if (typeof c.createStereoPanner === "function") {
+    const panner = c.createStereoPanner()
+    panner.pan.value = Math.min(Math.max(pan, -1), 1) * 0.5
+    node = node.connect(panner)
+  }
+  node.connect(out)
+  osc.start(t)
+  osc.stop(t + CHIME.release + 0.05)
 }
