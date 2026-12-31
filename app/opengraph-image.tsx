@@ -11,7 +11,7 @@ export const alt =
 const PAPER = "#F2F0EB"
 const INK = "#111111"
 const GRAPHITE = "#5C5A55"
-const ULTRAMARINE = "#2B35E8"
+const ULTRAMARINE = "#2E3CFF"
 const RULE = "#D6D2C9"
 
 /**

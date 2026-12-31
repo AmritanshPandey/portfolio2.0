@@ -6,7 +6,7 @@ colors:
   ink: "#111111"
   graphite: "#5C5A55"
   rule: "#D6D2C9"
-  ultramarine: "#2B35E8"
+  ultramarine: "#2E3CFF"
   sheet: "#F8F7F3"
   night: "#101010"
   night-ink: "#ECEAE4"
@@ -67,9 +67,11 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
 
 - **Paper, ink, graphite, rule** carry everything. Contrast on paper: ink 16.6:1,
   graphite 6.1:1. Hairline rules (`--border`) are decoration, not text.
-- **Ultramarine** is the only accent (6.6:1 on paper; `#8C93FF` on night). It
+- **Ultramarine** is the only accent (5.8:1 on paper; `#8C93FF` on night). It
   marks one thing at a time: an active nav item, a hover answer, the full stop
-  in the hero, a status mark. Never a fill for large areas, never a gradient.
+  in the hero, a status mark. It is also the main action's fill (`--action`,
+  the same blue in both themes) and the ground of two sections, the **blue
+  band** (see Layout). No other large area is filled with it, never a gradient.
 - Product mockups (bank cards, the fintech kit, PlanR screens) may use their own
   palettes; they are someone else's interface.
 - Stock gradient placeholders are rendered greyscale (system override in
@@ -96,14 +98,16 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
   `space="tight" | "default" | "loose"` for the air above it, and a few
   sections break the shared header on purpose. Approach keeps its heading
   sticky on the left while the steps scroll past on the right.
-- One sheet of paper, with one exception: the **ink band** (`bg="ink"`,
-  `.ink-band`), the night tokens scoped to a full-bleed section. It is used in
-  three places only: the close (the footer, on every page), each case
-  study's key decision (`CsSection variant="ink"`), and the home page's
-  Approach. On the night theme it
-  lifts to a raised sheet. Anything drawn inside reads its tokens from where
-  it sits.
-- The home page alternates loud and quiet after the deck: one ink band
+- One sheet of paper, with two exceptions, both full-bleed sections with their
+  own scoped tokens; anything drawn inside reads its tokens from where it sits.
+  - The **blue band** (`bg="blue"`, `.blue-band`): white on solid ultramarine,
+    the same in both themes. Two places only: the home page's Approach and the
+    close (the footer, on every page). Inside it the accent and the main action
+    are white, and ASCII is drawn in a paler blue (`--glyph`) so white leads.
+  - The **ink band** (`.ink-band`): the night tokens, for each case study's key
+    decision (`CsSection variant="ink"`). On the night theme it lifts to a
+    raised sheet.
+- The home page alternates loud and quiet after the deck: one blue band
   (Approach, whose heading is the same section header as the rest), and one
   section laid out aside (Insights, `Section
   layout="aside"`: the header sticky in columns 1–4, the list in 5–12). The
@@ -249,8 +253,8 @@ controls, no spin.
 
 ## 6. Controls
 
-- `.btn-ink` (solid ink rectangle, ultramarine on hover) for the one primary
-  action; `.btn-line` (ruled outline on glass, inverts on hover) for secondary.
+- `.btn-ink` (solid ultramarine rectangle, ink on hover; white on the blue
+  band) for the one primary action; `.btn-line` (ruled outline on glass, inverts on hover) for secondary.
 - Text links use `.link-underline` (hairline that thickens and turns ultramarine).
 - Filters are mono text buttons with an ultramarine underline when active.
 - Glass (`.glass`) only for the layer that floats over content: the nav bars,

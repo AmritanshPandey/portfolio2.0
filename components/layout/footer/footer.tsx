@@ -53,17 +53,17 @@ function FooterLink({ label, href, external, logo: Logo }: FooterLinkItem) {
 }
 
 /**
- * The closing line of the ledger, set on ink: the sign-off large and the
+ * The closing line of the ledger, set on blue: the sign-off large and the
  * direct way in beside it (write, or copy the address), then the links and
  * the colophon on a hairline, and under them the sea the page runs out into.
  */
 export default function Footer() {
   return (
-    // Set on the ink band (.ink-band): every page closes on its darkest
+    // Set on the blue band (.blue-band): every page closes on its loudest
     // moment, with the way in at the centre of it.
     // A half beat of paper above it, so the last section has room to end.
     <footer
-      className="ink-band relative bg-background text-foreground"
+      className="blue-band relative bg-background text-foreground"
       style={{ marginTop: "calc(var(--section-y) / 2)", paddingTop: "var(--section-y)" }}
     >
       <div className="ledger pb-10">

@@ -52,7 +52,7 @@ export function createWaves(pitch: number, frontSize: number) {
   let dpr = 1
   let family = "ui-monospace, monospace"
   let base = "rgb(92, 90, 85)"
-  let accent = "rgb(43, 53, 232)"
+  let accent = "rgb(46, 60, 255)"
 
   let lines: SeaLine[] = []
   let cols = 0
