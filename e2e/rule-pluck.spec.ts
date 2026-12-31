@@ -118,10 +118,17 @@ test("sound is on by default and starts with the first click", async ({ page }) 
   expect(await notes(page)).toBe(0)
 
   // The click may sound its own ring in the hero's dots (sound-cues.spec.ts);
-  // count the pluck from after it.
+  // count the pluck from after it. The chime can land late on a slow engine,
+  // so wait until the count holds still rather than for a fixed time.
   await page.mouse.click(x, y + 200)
-  await page.waitForTimeout(200)
-  const afterClick = await notes(page)
+  let afterClick = -1
+  await expect
+    .poll(async () => {
+      const before = afterClick
+      afterClick = await notes(page)
+      return afterClick === before
+    }, { intervals: [150] })
+    .toBe(true)
   await page.mouse.move(x, y - 60)
   await page.mouse.move(x, y + 60)
   await expect.poll(() => notes(page)).toBe(afterClick + 1)
