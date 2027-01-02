@@ -23,7 +23,7 @@ const STEPS = [
   { q: "Choose the smallest proof", body: "Build the smallest version that proves the decision." },
   { q: "Prototype the risk", body: "Use the right fidelity for the unknown: sketch, Figma, content, code, or a demo." },
   { q: "Make alignment concrete", body: "Turn debate into a shared artifact: a rule, a flow, a prototype." },
-  { q: "Systematize what works", body: "Turn proven decisions into components, templates, and docs." },
+  { q: "Systematise what works", body: "Turn proven decisions into components, templates, and docs." },
 ]
 
 

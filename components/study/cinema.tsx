@@ -132,7 +132,11 @@ export function CinemaScene({
   )
 }
 
-/** Rises and fades in over [from, to] of the scene. */
+/**
+ * Rises into place over [from, to] of the scene. It never fades: a pinned
+ * stage that starts empty reads as a blank (or, on ink, black) screen to
+ * anyone scrolling quickly, so the content is always there and only moves.
+ */
 export function CinemaRise({
   from = 0,
   to = 0.3,
@@ -147,36 +151,10 @@ export function CinemaRise({
   children: ReactNode
 }) {
   const { progress, live } = useScene()
-  const t = useTransform(progress, [from, to], [0, 1], { clamp: true })
-  const opacity = useTransform(t, (v) => v)
-  const translate = useTransform(t, (v) => (1 - v) * y)
+  const translate = useTransform(progress, [from, to], [y, 0], { clamp: true })
   if (!live) return <div className={className}>{children}</div>
   return (
-    <motion.div className={className} style={{ opacity, y: translate, willChange: "transform, opacity" }}>
-      {children}
-    </motion.div>
-  )
-}
-
-/** Fades out (or in, with `invert`) over [from, to]. */
-export function CinemaFade({
-  from,
-  to,
-  invert = false,
-  className,
-  children,
-}: {
-  from: number
-  to: number
-  invert?: boolean
-  className?: string
-  children: ReactNode
-}) {
-  const { progress, live } = useScene()
-  const opacity = useTransform(progress, [from, to], invert ? [0, 1] : [1, 0], { clamp: true })
-  if (!live) return <div className={className} style={invert ? undefined : { opacity: 0 }}>{children}</div>
-  return (
-    <motion.div className={className} style={{ opacity }}>
+    <motion.div className={className} style={{ y: translate, willChange: "transform" }}>
       {children}
     </motion.div>
   )
@@ -211,34 +189,37 @@ export function CinemaGrow({
   )
 }
 
-/** Lays each step at its share of [from, to]: a rise and a fade. */
-function paintSteps(steps: HTMLElement[], p: number, from: number, to: number, y: number) {
+/**
+ * Lays each step at its share of [from, to]: a light fade up from 35%, in
+ * place. Steps sit close together (a stack, a list), so a step that moved
+ * would run into its neighbour or its caption; one that started at nothing
+ * would leave the stage empty (see CinemaRise).
+ */
+const STEP_FLOOR = 0.35
+function paintSteps(steps: HTMLElement[], p: number, from: number, to: number) {
   const n = steps.length
   if (!n) return
   const span = (to - from) / n
   steps.forEach((s, i) => {
     const t = clamp01((p - (from + i * span)) / (span * 1.4))
-    s.style.opacity = String(t)
-    s.style.transform = t < 1 ? `translateY(${((1 - t) * y).toFixed(1)}px)` : ""
+    s.style.opacity = t < 1 ? (STEP_FLOOR + (1 - STEP_FLOOR) * t).toFixed(3) : ""
   })
 }
 
 /**
  * Steps through the `[data-cinema-step]` elements inside, in order, across
- * [from, to]: each rises in at its slice. Server-rendered blocks mark their
+ * [from, to]: each comes up from a light fade at its slice. Server-rendered blocks mark their
  * own steps, so this needs no knowledge of their markup.
  */
 export function CinemaSteps({
   from = 0.1,
   to = 0.8,
-  y = 28,
   reverse = false,
   className,
   children,
 }: {
   from?: number
   to?: number
-  y?: number
   /** Build from the last step up (a stack from its base). */
   reverse?: boolean
   className?: string
@@ -256,17 +237,17 @@ export function CinemaSteps({
     steps.current = list
     for (const s of list) {
       s.style.transition = "none"
-      s.style.willChange = "transform, opacity"
+      s.style.willChange = "opacity"
     }
-    paintSteps(list, progress.get(), from, to, y)
+    paintSteps(list, progress.get(), from, to)
     return () => {
       steps.current = []
-      for (const s of list) s.style.transition = s.style.willChange = s.style.opacity = s.style.transform = ""
+      for (const s of list) s.style.transition = s.style.willChange = s.style.opacity = ""
     }
-  }, [live, reverse, progress, from, to, y])
+  }, [live, reverse, progress, from, to])
 
   useMotionValueEvent(progress, "change", (p) => {
-    if (live) paintSteps(steps.current, p, from, to, y)
+    if (live) paintSteps(steps.current, p, from, to)
   })
 
   return (

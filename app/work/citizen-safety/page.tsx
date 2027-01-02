@@ -5,7 +5,7 @@ import { AddLater } from "@/components/shared/add-later"
 import { WorkFrame } from "@/components/sections/work/work-frame"
 import { CinemaReel, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 import {
   DashboardMock,
@@ -52,12 +52,6 @@ export default function Page() {
           <CsProvenance kind="internal" label="Company later wound down" />
         </div>
       </CsHeroShell>
-
-      <StudyOpening
-        slug="citizen-safety"
-        label="The factory manager dashboard, recreated with illustrative figures"
-        picture={<DashboardMock />}
-      />
 
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary

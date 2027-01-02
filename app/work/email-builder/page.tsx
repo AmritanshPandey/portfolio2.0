@@ -4,7 +4,7 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { WorkFrame } from "@/components/sections/work/work-frame"
 import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
 import {
   StudyBars,
   StudyCalls,
@@ -49,14 +49,6 @@ export default function Page() {
           <CsProvenance kind="anonymised" label="Visuals anonymised" />
         </div>
       </CsHeroShell>
-
-      <StudyOpening
-        slug="email-builder"
-        label="An email built from four library blocks"
-        surface="bg-[#eceae6]"
-        fit="mx-auto w-full max-w-[520px] origin-center scale-[0.7]"
-        picture={<EmailAnatomy />}
-      />
 
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary

@@ -1,12 +1,16 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 type Status = "poster" | "loading" | "ready" | "failed"
 
 // How long the demo gets to answer before the poster says it didn't load.
 const GIVE_UP_MS = 8000
+
+// The width the demo is laid out for (an iPhone's 393pt). The iframe keeps it
+// and is scaled down to the device screen, so nothing runs past the frame.
+const DEMO_WIDTH = 393
 
 /**
  * A live demo that costs nothing until someone asks for it: a still of its
@@ -17,6 +21,18 @@ const GIVE_UP_MS = 8000
  */
 export function DemoPoster({ src, poster, title }: { src: string; poster: string; title: string }) {
   const [status, setStatus] = useState<Status>("poster")
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+
+  useEffect(() => {
+    const el = box.current
+    if (!el || status === "poster") return
+    const measure = () => setScale(el.clientWidth / DEMO_WIDTH)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [status])
 
   useEffect(() => {
     if (status !== "loading") return
@@ -25,7 +41,7 @@ export function DemoPoster({ src, poster, title }: { src: string; poster: string
   }, [status])
 
   return (
-    <div className="absolute inset-0">
+    <div ref={box} className="absolute inset-0 overflow-hidden">
       <Image src={poster} alt="" fill sizes="320px" className="object-cover object-top" />
 
       {(status === "loading" || status === "ready") && (
@@ -34,7 +50,8 @@ export function DemoPoster({ src, poster, title }: { src: string; poster: string
           title={title}
           allow="microphone"
           onLoad={() => setStatus((s) => (s === "loading" ? "ready" : s))}
-          className={`absolute inset-0 h-full w-full border-none transition-opacity duration-300 ${
+          style={{ width: DEMO_WIDTH, height: `${100 / scale}%`, transform: `scale(${scale})` }}
+          className={`absolute left-0 top-0 origin-top-left border-none transition-opacity duration-300 ${
             status === "ready" ? "opacity-100" : "opacity-0"
           }`}
         />

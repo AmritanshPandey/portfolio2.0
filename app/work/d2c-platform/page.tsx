@@ -7,7 +7,7 @@ import { WorkFrame } from "@/components/sections/work/work-frame"
 import { BrandCards, HONASA_BRANDS as BRANDS } from "@/components/study/study-pictures"
 import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
 import {
   StudyBars,
   StudyCalls,
@@ -48,13 +48,6 @@ export default function Page() {
       >
         <CsProvenance kind="shipped" label="Shipped to production, 2022" />
       </CsHeroShell>
-
-      <StudyOpening
-        slug="d2c-platform"
-        label="One product card in the three brand token sets"
-        fit="mx-auto w-[86%]"
-        picture={<BrandCards />}
-      />
 
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary

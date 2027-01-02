@@ -79,9 +79,9 @@ const BRAND = {
 } as const
 
 export const HONASA_BRANDS = [
-  { name: "Mamaearth", short: "Mamaearth", color: BRAND.mamaearth, radius: "14px", font: "DM Sans", tagline: "Natural · Toxin Free", product: "Vitamin C" },
-  { name: "The Derma Co.", short: "Derma Co.", color: BRAND.dermaco, radius: "8px", font: "Inter", tagline: "Clinically Tested", product: "AHA · BHA" },
-  { name: "Aqualogica", short: "Aqualogica", color: BRAND.aqualogica, radius: "12px", font: "Figtree", tagline: "Glow · Hydrate", product: "Glow+ Dew" },
+  { name: "Mamaearth", short: "Mamaearth", color: BRAND.mamaearth, label: "#0B1620", radius: "14px", font: "DM Sans", tagline: "Natural · Toxin Free", product: "Vitamin C" },
+  { name: "The Derma Co.", short: "Derma Co.", color: BRAND.dermaco, label: "#FFFFFF", radius: "8px", font: "Inter", tagline: "Clinically Tested", product: "AHA · BHA" },
+  { name: "Aqualogica", short: "Aqualogica", color: BRAND.aqualogica, label: "#FFFFFF", radius: "12px", font: "Figtree", tagline: "Glow · Hydrate", product: "Glow+ Dew" },
 ]
 
 /** One product card, configured three ways: the same markup, three token sets. */
@@ -104,7 +104,9 @@ export function BrandCards({ tokens = true, row = false }: { tokens?: boolean; r
               <p className="mt-1 text-[15px] font-semibold">{b.product}</p>
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-[14px] font-semibold">₹ 549</span>
-                <span className="px-4 py-2 text-[12px] font-semibold text-white" style={{ background: b.color, borderRadius: b.radius }}>
+                {/* The button's text colour clears 4.5:1 on its brand: near-black on
+                    Mamaearth's cyan, where white would be 2.5:1. */}
+                <span className="px-4 py-2 text-[12px] font-semibold" style={{ background: b.color, color: b.label, borderRadius: b.radius }}>
                   Add to Cart
                 </span>
               </div>
