@@ -569,9 +569,9 @@ export function approachScene(): { motifs: Motif[]; place: (next: SceneLayout) =
       const ci = Math.floor(x / f.cx)
       const ri = Math.floor(y / f.cy)
       // A little slower than before the colours came in, which pays for them.
-      const flick = hash(ci, ri + Math.floor(t * (2.2 + 4 * busy) + hash(ci, ri) * 9))
+      const flick = hash(ci, ri + Math.floor(t * (1.8 + 3.4 * busy) + hash(ci, ri) * 9))
       const level = smooth(0.3, 0.8, field)
-      b = flick < 0.32 + level * 0.36 + busy * 0.4 ? 0.07 + (0.2 + 0.5 * busy) * Math.max(level, busy * 0.85) * flick + 0.12 * busy : 0
+      b = flick < 0.27 + level * 0.36 + busy * 0.4 ? 0.07 + (0.2 + 0.5 * busy) * Math.max(level, busy * 0.85) * flick + 0.12 * busy : 0
       // Low ground sinks to navy, so the field has depth.
       a = field < 0.42 ? SHADOW : 0
       if (flick > 0.993 - busy * 0.012) {
