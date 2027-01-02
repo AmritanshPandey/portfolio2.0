@@ -773,7 +773,7 @@ function stepPictures(picture: Picture): Motif[] {
   const TOP = -0.78
   const DECK = -0.12
   const DECK_H = 0.045
-  const WATER = 0.56
+  const WATER = 0.4
   const SAG = -0.34
   let towerTop = WATER
   let laid = 0
@@ -782,7 +782,7 @@ function stepPictures(picture: Picture): Motif[] {
   let bridgeFade = 1
   let joined = 0
   let bt = 0
-  const TOWER_SD: Sd[] = TOWERS.map((x) => (u, v) => rbox(u - x, v - (towerTop + 0.62) / 2, 0.07, Math.max(0.001, (0.62 - towerTop) / 2), 0.02))
+  const TOWER_SD: Sd[] = TOWERS.map((x) => (u, v) => rbox(u - x, v - (towerTop + 0.46) / 2, 0.07, Math.max(0.001, (0.46 - towerTop) / 2), 0.02))
   const cableY = (u: number) => TOP + (SAG - TOP) * (1 - ((u - MID) / HALF) ** 2)
   const drawBridge = (u: number, v: number, out: CellOut): boolean => {
     const rose = towerTop < WATER - 0.05
@@ -794,7 +794,7 @@ function stepPictures(picture: Picture): Motif[] {
           if (Math.abs(u - TOWERS[i] + 0.025 * Math.sin(v * 40 + bt * 3)) < 0.06 && row < 7 && fract(v / CH) > 0.3) return set(out, 0.45 - row * 0.04, 0, G.bar), true
         }
       }
-      if (fract(u * 2.6 + bt * 0.35 + row * 0.37) < 0.5 - row * 0.03) return set(out, Math.max(0.15, 0.7 - row * 0.06), row < 2 ? CYAN : SHADOW, G.tilde), true
+      if (fract(u * 2.6 + bt * 0.35 + row * 0.37) < 0.5 - row * 0.03) return set(out, Math.max(0.3, 0.85 - row * 0.05), row < 3 ? CYAN : 0, G.tilde), true
       return false
     }
     // The towers: the fixed points, set first.
@@ -1146,13 +1146,13 @@ function stepPictures(picture: Picture): Motif[] {
     const du = u - (NX0 + c * NSX)
     const dv = v - (NY0 + r * NSY)
     const rr = len(du, dv)
-    if (rr > 0.2) return false
+    if (rr > 0.21) return false
     if (Math.abs(du) < CW * 0.5 && Math.abs(dv) < CH * 0.5) return set(out, 1, WHITE, G.ring), true
     const co = Math.cos(angle[i])
     const si = Math.sin(angle[i])
     const along = du * co + dv * si
     const across = -du * si + dv * co
-    const L = 0.15
+    const L = 0.17
     if (Math.abs(along) < L) {
       const tol = 0.5 * (Math.abs(co) * CH + Math.abs(si) * CW) + 0.022 * (1 - Math.abs(along) / L)
       if (Math.abs(across) < tol) {
@@ -1165,11 +1165,8 @@ function stepPictures(picture: Picture): Motif[] {
         return true
       }
     }
-    // The dial round each needle.
-    if (Math.abs(rr - 0.18) < 0.5 * (Math.abs(du / rr) * CW + Math.abs(dv / rr) * CH)) {
-      const tick = fract((Math.atan2(dv, du) / (Math.PI * 2)) * 12 + 0.5) < 0.2
-      return set(out, tick ? 0.7 : 0.35 + 0.35 * aligned * settled[i], tick ? CYAN : SHADOW, tick ? G.plus : stroke(-dv, du)), true
-    }
+    // Four faint ticks round each needle.
+    if (Math.abs(rr - 0.19) < Math.max(CW, CH) * 0.5 && (Math.abs(du) < CW * 0.5 || Math.abs(dv) < CH * 0.5)) return set(out, 0.35 + 0.4 * aligned, CYAN, G.plus), true
     return false
   }
   const agree = picture(
@@ -1268,9 +1265,9 @@ function stepPictures(picture: Picture): Motif[] {
     7.6,
     (t) => {
       ct = t
-      const k = fract(t / 10)
-      grow = (MAXR + 1) * smooth(0.03, 0.8, k)
-      crystalFade = 1 - smooth(0.92, 1, k)
+      const k = fract(t / 8)
+      grow = (MAXR + 1) * smooth(0.02, 0.5, k)
+      crystalFade = smooth(0, 0.02, k) * (1 - smooth(0.9, 1, k))
     },
     (u, v, out) => {
       if (!inFrame(u, v) || !drawCrystal(u, v, out)) return false
