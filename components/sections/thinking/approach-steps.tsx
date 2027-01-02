@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { AsciiField } from "@/components/shared/ascii-field"
 import { GlassPlate } from "@/components/sections/hero/glass-plate"
 import { SectionHeader } from "@/components/shared/section-header"
-import { approachScene, type SceneLayout } from "./approach-scene"
+import { approachScene, SPARK, TONE_FLOOR, TONES, type SceneLayout } from "./approach-scene"
 
 /**
  * Approach: one ASCII stage the width of the screen (approach-scene.ts). An
@@ -46,8 +46,10 @@ export function ApproachSteps() {
   // no re-render.
   const [{ motifs, place: placeScene }] = useState(() => {
     const scene = approachScene()
-    return { motifs: [scene.motif], place: scene.place }
+    return { motifs: scene.motifs, place: scene.place }
   })
+  // 0 is the method at work; 1..6 the picture for the step under the pointer.
+  const [picture, setPicture] = useState(0)
 
   useLayoutEffect(() => {
     const field = fieldRef.current
@@ -107,7 +109,7 @@ export function ApproachSteps() {
         // the stage (and the illustration's slot) is left out there.
         className="approach-stage absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_84%,transparent)]"
       >
-        <AsciiField motifs={motifs} cell={6} ramp={RAMP} fps={20} className="absolute inset-0" />
+        <AsciiField motifs={motifs} index={picture} cell={6} ramp={RAMP} fps={20} tones={TONES} toneFloor={TONE_FLOOR} spark={SPARK} className="absolute inset-0" />
       </div>
 
       <div className="pointer-events-none relative ledger-grid gap-y-8 py-10 md:py-14 lg:grid-rows-[auto_1fr] lg:py-16">
@@ -124,10 +126,13 @@ export function ApproachSteps() {
 
         <div ref={cardRef} className="pointer-events-auto col-span-12 self-center lg:col-span-5 lg:col-start-8 lg:row-start-2">
           <GlassPlate className="approach-glass p-5 sm:p-6 md:p-7">
-            <ol>
+            {/* Pointing at a step turns the field into its picture. Decorative,
+                so pointer only: the steps read the same without it. */}
+            <ol onPointerLeave={() => setPicture(0)}>
               {STEPS.map((s, i) => (
                 <li
                   key={s.q}
+                  onPointerEnter={() => setPicture(i + 1)}
                   data-settle
                   style={{ ["--i" as string]: i + 2 }}
                   className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 border-border py-4 first:pt-0 last:pb-0 md:grid-cols-[5rem_minmax(0,1fr)] md:gap-x-5 md:py-5 [&:not(:last-child)]:border-b"
