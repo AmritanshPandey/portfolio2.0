@@ -5,7 +5,7 @@ import { CsSummary } from "@/components/case-study/cs-summary"
 import { WorkFrame } from "@/components/sections/work/work-frame"
 import { CinemaCount, CinemaGrow, CinemaReel, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
 import {
   StudyBars,
   StudyCalls,
@@ -58,12 +58,6 @@ export default function Page() {
         </div>
       </CsHeroShell>
 
-      <StudyOpening
-        slug="white-label-rfp"
-        label="The PartnerBank demo, in the North Bank skin"
-        picture={<BankScreen skin={partnerBankSkins[0]} inset={false} />}
-      />
-
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="Demos decide enterprise RFPs, but every new bank needed manual design work, so effort grew with every deal."
@@ -81,7 +75,7 @@ export default function Page() {
           <div className="ledger-grid items-center gap-y-10">
             <div className="col-span-12 min-w-0 md:col-span-5">
               <CinemaRise from={0.05} to={0.35}>
-                <SceneTitle>A system built for consistency, not customization.</SceneTitle>
+                <SceneTitle>A system built for consistency, not customisation.</SceneTitle>
               </CinemaRise>
               <CinemaRise from={0.25} to={0.55} y={28}>
                 <SceneLede className="mt-6">
@@ -123,7 +117,7 @@ export default function Page() {
             <CinemaSteps from={0.15} to={0.85} reverse className="col-span-12 min-w-0 md:col-span-7">
               <StudyFigure caption="The four layers, built from the base. The brand token layer is the one the system turns on.">
                 <StudyLayers
-                  layers={partnerBankLayers.map((l) => ({ ref: l.num, title: l.title, body: l.body, key: l.isCore }))}
+                  layers={[...partnerBankLayers].reverse().map((l) => ({ ref: l.num, title: l.title, body: l.body, key: l.isCore }))}
                 />
               </StudyFigure>
             </CinemaSteps>
@@ -138,7 +132,7 @@ export default function Page() {
               verdict: "The cost didn't disappear. It moved into manual work on every RFP, at the worst moment in the deal.",
             },
             {
-              title: "Introduce modular customization",
+              title: "Introduce modular customisation",
               verdict: "Brand-layer customisation didn't weaken the system once it was modular, and demos got faster.",
               chosen: true,
             },

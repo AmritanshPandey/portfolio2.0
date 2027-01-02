@@ -7,7 +7,7 @@ import { WorkFrame } from "@/components/sections/work/work-frame"
 import { AnxietyCurve } from "@/components/study/study-pictures"
 import { CinemaGrow, CinemaRise, CinemaSteps } from "@/components/study/cinema"
 import { StudyChapter, StudyFigure, StudyScreen } from "@/components/study/study-chapter"
-import { SceneLede, SceneTitle, StudyOpening, StudyScene } from "@/components/study/study-scene"
+import { SceneLede, SceneTitle, StudyScene } from "@/components/study/study-scene"
 import { StudyCalls, StudyFigures, StudyOptions, StudyReflection } from "@/components/study/study-blocks"
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
@@ -174,17 +174,25 @@ function StageStrip() {
     { label: ["Transaction", "complete"], active: true, role: ["Protected", "by MC"] },
     { label: ["Receipt", "/ done"], active: false, role: [] },
   ]
+  // A row of seven on wider screens; on a phone the same steps run down the
+  // page, so nothing is cut off or scrolls sideways.
   return (
-    <div className="relative overflow-x-auto">
-      <div className="pointer-events-none absolute left-0 right-0 top-[13px] h-px bg-border" />
-      <ol className="relative flex min-w-[560px]">
+    <div className="relative md:overflow-x-auto">
+      <div aria-hidden className="pointer-events-none absolute bottom-[13px] left-[13px] top-[13px] w-px bg-border md:hidden" />
+      <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-[13px] hidden h-px bg-border md:block" />
+      <ol className="relative flex flex-col gap-4 md:min-w-[560px] md:flex-row md:gap-0">
         {stages.map((node, i) => (
-          <li key={i} className="relative z-10 flex flex-1 flex-col items-center">
-            <span aria-hidden className={`mb-3 size-[26px] border ${node.active ? "border-accent bg-accent" : "border-border bg-background"}`} />
-            <p className={`mb-1.5 text-center text-[12px] leading-[1.35] ${node.active ? "font-medium text-foreground" : "text-muted-foreground"}`}>
-              {node.label.map((line, j) => <span key={j} className="block">{line}</span>)}
-            </p>
-            <p className="min-h-[32px] text-center text-[12px] leading-[1.35] text-accent">
+          <li key={i} className="relative z-10 flex items-start gap-4 md:flex-1 md:flex-col md:items-center md:gap-0">
+            <span aria-hidden className={`size-[26px] shrink-0 border md:mb-3 ${node.active ? "border-accent bg-accent" : "border-border bg-background"}`} />
+            <div className="pt-[3px] md:pt-0">
+              <p className={`text-[14px] leading-[1.35] md:mb-1.5 md:text-center md:text-[12px] ${node.active ? "font-medium text-foreground" : "text-muted-foreground"}`}>
+                {node.label.map((line, j) => <span key={j} className="md:block">{j > 0 && " "}{line}</span>)}
+              </p>
+              {node.role.length > 0 && (
+                <p className="text-[14px] leading-[1.35] text-accent md:hidden">{node.role.join(" ")}</p>
+              )}
+            </div>
+            <p aria-hidden={node.role.length === 0 || undefined} className="hidden min-h-[32px] text-center text-[12px] leading-[1.35] text-accent md:block">
               {node.role.map((line, j) => <span key={j} className="block">{line}</span>)}
             </p>
           </li>
@@ -251,14 +259,6 @@ export default function Page() {
         <CsProvenance kind="internal" label="Used inside Mastercard · demo white-labelled" />
       </CsHeroShell>
 
-      <StudyOpening
-        slug="agent-commerce"
-        label="Anxiety across the journey, and the three moments Mastercard shows up"
-        surface="bg-background"
-        fit="mx-auto w-[86%] overflow-x-auto"
-        picture={<AnxietyCurve />}
-      />
-
       <div className="ledger ledger-offset pb-8 pt-16">
         <CsSummary
           problem="Agentic commerce is payment without a payment screen. With no checkout screen, how does Mastercard stay trusted and relevant?"
@@ -319,7 +319,8 @@ export default function Page() {
                 </SceneLede>
               </CinemaRise>
             </div>
-            <CinemaGrow from={0.1} to={0.7} start={0.84} origin="50% 50%" className="col-span-12 min-w-0 md:col-span-7">
+            {/* On a phone the curve is too small to read; the steps below carry it. */}
+            <CinemaGrow from={0.1} to={0.7} start={0.84} origin="50% 50%" className="col-span-12 hidden min-w-0 md:col-span-7 md:block">
               <StudyFigure caption="Where anxiety peaks across the journey, and where Mastercard shows up.">
                 <div className="overflow-x-auto">
                   <AnxietyCurve />

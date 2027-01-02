@@ -149,7 +149,7 @@ export function CsHeroShell({
         </h1>
 
         <div data-cs-hero-grid className="ledger-grid mt-12 gap-y-12 md:mt-16">
-          <div className="col-span-12 min-w-0 lg:col-span-6">
+          <div className="col-span-12 min-w-0 lg:col-span-5">
             <div
               data-cs-hero-lede
               data-hero-fade
@@ -169,7 +169,7 @@ export function CsHeroShell({
             {children && <div data-hero-fade className="mt-8">{children}</div>}
           </div>
 
-          <div data-cs-hero-aside data-hero-card className="col-span-12 min-w-0 lg:col-span-5 lg:col-start-8">
+          <div data-cs-hero-aside data-hero-card className="col-span-12 min-w-0 lg:col-span-7 lg:col-start-6">
             {hasAside ? (
               <>
                 {asideLabel && <p className="ledger-label mb-4">{asideLabel}</p>}

@@ -109,7 +109,9 @@ export function BankScreen({ skin, inset = true }: { skin: BrandSkin; inset?: bo
                 <p
                   className={clsx(
                     "font-mono text-[12px]",
-                    t.credit ? "text-[var(--b-primary)]" : "text-[#16181a]"
+                    // Money in is green in every skin, never the brand colour (red for
+                    // North Bank); the sign still says it, so colour is never the only clue.
+                    t.credit ? "text-[#15803D]" : "text-[#16181a]"
                   )}
                 >
                   {t.amount}

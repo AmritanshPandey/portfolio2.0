@@ -80,7 +80,8 @@ export function StudyLayers({ layers }: { layers: StudyLayer[] }) {
           className={clsx(
             "grid min-w-0 gap-x-[var(--col-gap)] gap-y-1 border px-4 py-4 sm:grid-cols-[3.5rem_minmax(0,0.9fr)_minmax(0,1.2fr)] sm:px-5",
             "max-sm:!w-full",
-            l.key ? "border-foreground bg-[var(--surface-1)]" : "border-border",
+            // A diagram's boxes: edges at 3:1 or more on paper, night and ink.
+            l.key ? "border-foreground bg-[var(--surface-1)]" : "border-foreground/50",
           )}
         >
           <p className="ledger-label inline-flex items-center gap-2">

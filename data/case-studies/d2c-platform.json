@@ -39,10 +39,10 @@
       "Establishing the design-to-dev handoff process from scratch under time pressure"
     ],
     "collaboration": [
-      "Product Manager: feature prioritization and scope management under deadline",
+      "Product Manager: feature prioritisation and scope management under deadline",
       "Engineering Lead: component feasibility and shared backend boundaries",
       "Brand Teams: non-negotiable visual identity constraints per brand",
-      "QA: acceptance criteria for UX edge cases and responsive behavior"
+      "QA: acceptance criteria for UX edge cases and responsive behaviour"
     ]
   },
   "approach": {
@@ -56,10 +56,10 @@
       "68% of drop-offs happened at the Product Detail Page and cart stages, not checkout as originally assumed",
       "Users trusted Mamaearth's ingredient transparency deeply; they expected the same signal from sibling brands",
       "All three brands shared identical commerce logic; they diverged only in visual language and tone",
-      "Engineering had standardized on a single backend. The duplication was entirely in the frontend and the design layer"
+      "Engineering had standardised on a single backend. The duplication was entirely in the frontend and the design layer"
     ],
     "implications": [
-      "Design energy should focus on PDP and cart, not checkout optimization, which was already well understood",
+      "Design energy should focus on PDP and cart, not checkout optimisation, which was already well understood",
       "Ingredient and trust signals needed to be first-class components, not brand-specific afterthoughts",
       "A single component library with brand-level theming was achievable and preferable to three separate codebases",
       "Keeping component logic separate from brand presentation would be the key architectural decision"
@@ -69,7 +69,7 @@
     {
       "title": "Shared Commerce Backbone with Brand Token Overrides",
       "problem": "Building separate commerce experiences per brand would mean 3x the design and dev effort. Any future improvement would need to be replicated three times, creating compounding maintenance cost.",
-      "decision": "Designed a single component library where all commerce logic, including PDP, cart, checkout, and post-purchase, lives in shared components. Brand identity is applied through a token layer covering colors, typography, and imagery only.",
+      "decision": "Designed a single component library where all commerce logic, including PDP, cart, checkout, and post-purchase, lives in shared components. Brand identity is applied through a token layer covering colours, typography, and imagery only.",
       "tradeoff": "Reduced flexibility in early stages. Brand teams couldn't request bespoke layouts. This created friction initially but was essential for long-term maintainability and speed.",
       "impact": "All three storefronts shipped in 8 weeks with one designer and two engineers per brand sprint. Changes to core flows now propagate to all brands simultaneously."
     },
@@ -77,7 +77,7 @@
       "title": "MVP Scoping: Revenue-Critical Flows Only",
       "problem": "Stakeholders wanted wishlists, product recommendations, loyalty programs, and bundle offers in v1. Delivering all of this would push the launch past the sale window.",
       "decision": "Mapped every requested feature against its estimated revenue contribution. Kept only PDP, cart, checkout, and order confirmation. Documented the rationale for every deferral explicitly.",
-      "tradeoff": "Delayed personalization and discovery features by one quarter, which frustrated some stakeholders initially. But core flows shipped on time with high quality and no post-launch critical bugs.",
+      "tradeoff": "Delayed personalisation and discovery features by one quarter, which frustrated some stakeholders initially. But core flows shipped on time with high quality and no post-launch critical bugs.",
       "impact": "On-time launch across all three brands. The deferred feature list became the v2 roadmap, which was funded directly off the back of v1 results."
     },
     {
@@ -90,7 +90,7 @@
   ],
   "system": {
     "shared": [
-      "Product Detail Page (PDP) layout, interaction patterns, and sticky CTA behavior",
+      "Product Detail Page (PDP) layout, interaction patterns, and sticky CTA behaviour",
       "Cart state management, line-item components, and quantity controls",
       "Checkout flow: address entry, payment selection, order confirmation",
       "Trust and ingredient badge components",
@@ -98,7 +98,7 @@
       "Navigation shell, search patterns, and filter components"
     ],
     "brandSpecific": [
-      "Color tokens: primary, accent, surface, and background per brand",
+      "Colour tokens: primary, accent, surface, and background per brand",
       "Typography: font families, scale, and weight assignments",
       "Hero imagery and campaign overlay visual language",
       "Product card art direction and photography style",
@@ -130,7 +130,7 @@
     ]
   },
   "tradeoffs": [
-    "Personalization and recommendation features were deferred to v2. The right call given the deadline, but it meant a less differentiated initial experience than the brand teams had envisioned.",
+    "Personalisation and recommendation features were deferred to v2. The right call given the deadline, but it meant a less differentiated initial experience than the brand teams had envisioned.",
     "The brand token system was designed quickly under deadline pressure and required significant refactoring 3 months later as more brands were added. Investing more time in token architecture upfront would have paid back quickly.",
     "User research was compressed to 5 days of interviews. More discovery time would have surfaced mobile-specific interaction patterns that had to be addressed in a post-launch patch.",
     "Engineering handoff relied heavily on verbal communication and annotated Figma frames, with no Storybook or component documentation. Setting this up earlier would have reduced back-and-forth significantly."
@@ -145,7 +145,7 @@
       {
         "week": "Week 3–4",
         "label": "System Architecture",
-        "detail": "Defined shared component boundaries, brand token structure, and MVP feature scope through a prioritization matrix."
+        "detail": "Defined shared component boundaries, brand token structure, and MVP feature scope through a prioritisation matrix."
       },
       {
         "week": "Week 5–6",
@@ -165,7 +165,7 @@
       {
         "week": "Post-Launch",
         "label": "System Iteration",
-        "detail": "Token architecture refactor, Storybook setup, and v2 roadmap scoped from live user behavior data and brand team feedback."
+        "detail": "Token architecture refactor, Storybook setup, and v2 roadmap scoped from live user behaviour data and brand team feedback."
       }
     ]
   },

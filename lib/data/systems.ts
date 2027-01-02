@@ -4,7 +4,7 @@ export const systemItems: SystemItem[] = [
   {
     category:    "Design System",
     title:       "Fintech Interface System for Risk, Money Movement, and AI",
-    description: "A reusable foundation for finance products: risk states, disclosure slots, payment patterns, AI recommendation rules, and light/dark token behavior.",
+    description: "A reusable foundation for finance products: risk states, disclosure slots, payment patterns, AI recommendation rules, and light/dark token behaviour.",
     image:       "/assets/images/work/fintech-ai-system.jpg",
     href:        "/systems/fintech-ai-interface",
     ctaLabel:    "Explore system",
@@ -13,7 +13,7 @@ export const systemItems: SystemItem[] = [
     problem:     "Finance products need dense screens, clear money movement, and careful handling of risk. This system turns those needs into reusable foundations, component rules, and UX patterns for web and mobile teams.",
     stats: [
       { value: "64+", label: "component specimens" },
-      { value: "16",  label: "financial color roles" },
+      { value: "16",  label: "financial colour roles" },
       { value: "15",  label: "money movement patterns" },
       { value: "2",   label: "light and dark modes" },
     ],

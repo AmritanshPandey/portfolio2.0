@@ -32,24 +32,41 @@ test.describe("on a desktop pointer", () => {
   test("every scene pins its stage, and its chapter keeps its id and label", async ({ page }) => {
     await page.goto(STUDY)
     const stages = page.locator("[data-cinema] > .cinema-stage")
-    await expect(stages).toHaveCount(6)
+    await expect(stages).toHaveCount(5)
     for (const position of await stages.evaluateAll((els) => els.map((el) => getComputedStyle(el).position))) expect(position).toBe("sticky")
     for (const id of ["problem", "the-call", "the-work", "impact", "reflection"]) {
       await expect(page.locator(`section#${id}[data-chapter]`)).toHaveCount(1)
     }
   })
 
-  test("the opening frame grows to fill the stage", async ({ page }) => {
-    await page.goto(STUDY)
-    await page.waitForTimeout(1000)
-    await scrollScene(page, null, 0)
-    const grow = page.locator("[data-cinema]").first().locator(".cinema-stage .ledger > *").first()
-    const small = (await grow.boundingBox())!.width
-    await scrollScene(page, null, 1)
-    const full = (await grow.boundingBox())!.width
-    expect(small).toBeLessThan(full * 0.6)
-    const sheet = (await page.locator("[data-cinema]").first().locator(".ledger").boundingBox())!.width
-    expect(full).toBeGreaterThan(sheet * 0.6)
+  test("the hero's picture is the study's only opening picture, and the summary follows it", async ({ page }) => {
+    for (const path of ["/work/white-label-rfp", "/work/agent-commerce", "/work/d2c-platform", "/work/citizen-safety", "/work/email-builder"]) {
+      await page.goto(path)
+      // Once in the hero, and never again in a scene (the one at the foot is the next study).
+      await expect(page.locator("[data-cs-hero-aside] [data-work-frame]")).toHaveCount(1)
+      await expect(page.locator(`[data-cinema] [data-work-frame], [data-work-frame='${path.split("/").pop()}']`)).toHaveCount(1)
+      // The picture takes seven of the sheet's twelve columns.
+      const frame = (await page.locator("[data-cs-hero-aside] [data-work-frame]").boundingBox())!.width
+      const sheet = (await page.locator("[data-cs-hero-grid]").boundingBox())!.width
+      expect(frame).toBeGreaterThan(sheet * 0.55)
+    }
+  })
+
+  test("a scene's stage is never empty, even before it plays", async ({ page }) => {
+    // The two ink scenes the critique saw as black screens.
+    for (const [path, id] of [["/work/email-builder", "the-call"], ["/work/agent-commerce", "silent-guardian"]]) {
+      await page.goto(path)
+      await page.waitForTimeout(800)
+      await scrollScene(page, id, 0)
+      const title = page.locator(`#${id} .cinema-stage h2`).first()
+      await expect(title).toBeInViewport()
+      const opacity = await title.evaluate((el) => {
+        let o = 1
+        for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity)
+        return o
+      })
+      expect(opacity).toBe(1)
+    }
   })
 
   test("the work reel slides sideways as the page scrolls", async ({ page }) => {
@@ -75,18 +92,18 @@ test.describe("on a desktop pointer", () => {
   })
 })
 
-// Every study, staged the same way: an opening plus pinned chapters, the
+// Every study, staged the same way: pinned chapters under the hero, the
 // same chapter ids, and each scene readable at rest.
 const STUDIES: [string, string[], number][] = [
-  ["/work/white-label-rfp", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
-  ["/work/agent-commerce", ["problem", "silent-guardian", "impact", "reflection"], 5],
-  ["/work/d2c-platform", ["problem", "the-call", "impact", "reflection"], 5],
-  ["/work/citizen-safety", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
-  ["/work/email-builder", ["problem", "the-call", "the-work", "impact", "reflection"], 6],
+  ["/work/white-label-rfp", ["problem", "the-call", "the-work", "impact", "reflection"], 5],
+  ["/work/agent-commerce", ["problem", "silent-guardian", "impact", "reflection"], 4],
+  ["/work/d2c-platform", ["problem", "the-call", "impact", "reflection"], 4],
+  ["/work/citizen-safety", ["problem", "the-call", "the-work", "impact", "reflection"], 5],
+  ["/work/email-builder", ["problem", "the-call", "the-work", "impact", "reflection"], 5],
 ]
 
 for (const [path, scenes, count] of STUDIES) {
-  test(`${path}: an opening and its chapters play as pinned scenes`, async ({ page }) => {
+  test(`${path}: its chapters play as pinned scenes`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(path)
     const stages = page.locator("[data-cinema] > .cinema-stage")

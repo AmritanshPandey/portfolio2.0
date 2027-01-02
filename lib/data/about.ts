@@ -14,7 +14,7 @@ export const leadershipItems: LeadershipItem[] = [
   {
     number: "03",
     title: "Connecting research to roadmap decisions",
-    desc: "Synthesized banking and agentic commerce research into gaps, flow changes, and next-version priorities.",
+    desc: "Synthesised banking and agentic commerce research into gaps, flow changes, and next-version priorities.",
   },
   {
     number: "04",
