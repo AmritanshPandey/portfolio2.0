@@ -23,7 +23,8 @@ export type CodedTile = {
   format: Shot["format"]
   description: string
   study: string
-  studyHref: string
+  /** Left out for a study that's hidden: the tile shows no link. */
+  studyHref?: string
   node: ReactNode
   /** The width the screen is laid out at; the tile scales it to fit. */
   plate: number
@@ -94,8 +95,7 @@ const CODED = {
     category: "Web App",
     format: "Desktop",
     description: "The barrier wasn't capability. It was confidence.",
-    study: "Mastercard Email Builder",
-    studyHref: "/work/email-builder",
+    study: "Mastercard",
     node: <BuilderShift />,
     plate: 920,
     ground: "bg-background",
@@ -107,8 +107,7 @@ const CODED = {
     category: "Web App",
     format: "Desktop",
     description: "Six times the modern answer lost to the one that renders everywhere.",
-    study: "Mastercard Email Builder",
-    studyHref: "/work/email-builder",
+    study: "Mastercard",
     node: <OutlookTable />,
     plate: 720,
     ground: "bg-background",

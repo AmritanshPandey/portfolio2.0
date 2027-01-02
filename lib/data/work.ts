@@ -13,8 +13,12 @@ const SEQUENCE: string[] = [
   "agent-commerce",
   "d2c-platform",
   "citizen-safety",
-  "email-builder",
 ]
+
+// Kept defined but out of SEQUENCE: their pages still build, reachable only by
+// URL and kept out of search (each study's layout.tsx), and no list, index,
+// sitemap or proof figure shows them. Put a slug back in SEQUENCE to restore it.
+const HIDDEN: string[] = ["email-builder"]
 
 // ─── CASE STUDY DEFINITIONS ──────────────────────────────────────────────────
 
@@ -112,3 +116,10 @@ export const workItems: WorkItem[] = SEQUENCE.map((slug, i) => ({
   ...itemsBySlug[slug],
   order: i + 1,
 }))
+
+/** A listed study, or a hidden one (order 0), for the study's own hero. */
+export function findWorkItem(slug: string): WorkItem | undefined {
+  const listed = workItems.find((w) => w.href === `/work/${slug}`)
+  if (listed) return listed
+  return HIDDEN.includes(slug) ? { ...itemsBySlug[slug], order: 0 } : undefined
+}

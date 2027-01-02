@@ -380,12 +380,14 @@ export function UiDesignGallery() {
               <p className="text-sm leading-6 text-white/68">{selectedShot.description}</p>
 
               {isCoded(selectedShot) ? (
+                selectedShot.studyHref && (
                 <Link
                   href={selectedShot.studyHref}
                   className="mt-5 inline-flex min-h-6 items-center text-sm font-semibold text-white underline underline-offset-4 transition-colors duration-300 hover:text-accent"
                 >
                   Open the study
                 </Link>
+                )
               ) : (
                 <p className="mt-5 font-mono text-[11px] text-white/70">{selectedShot.tags.join(" · ")}</p>
               )}

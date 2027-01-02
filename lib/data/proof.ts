@@ -1,4 +1,4 @@
-// The proof strip under the hero: four outcomes, each a figure from one case
+// The proof strip under the hero: three outcomes, each a figure from one case
 // study's own summary in lib/data/work.ts. `source` is the exact wording in
 // that study's outcome or problem the figure comes from; lib/proof.test.mjs
 // fails if it ever stops matching. Don't add a figure the study doesn't state,
@@ -34,12 +34,6 @@ export const proofItems: ProofItem[] = [
     figure: "₹1.98Cr",
     label: "lifetime revenue from a B2B pivot shipped in six weeks",
     source: "₹1.98Cr lifetime revenue",
-  },
-  {
-    slug: "email-builder",
-    figure: "50+",
-    label: "Outlook-safe components in an email builder adopted Mastercard-wide",
-    source: "50+ Outlook-safe components",
   },
 ]
 

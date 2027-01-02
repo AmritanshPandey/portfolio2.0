@@ -65,7 +65,7 @@ test.describe("the ending", () => {
   })
 
   test("wraps from the last study to the first", async ({ page }) => {
-    await page.goto("/work/email-builder")
+    await page.goto("/work/citizen-safety")
     await expect(page.locator("[data-study-next] a").first()).toHaveAttribute("href", "/work/white-label-rfp")
   })
 
@@ -79,7 +79,7 @@ test.describe("the ending", () => {
   })
 })
 
-const WORK = ["/work/white-label-rfp", "/work/agent-commerce", "/work/d2c-platform", "/work/citizen-safety", "/work/email-builder"]
+const WORK = ["/work/white-label-rfp", "/work/agent-commerce", "/work/d2c-platform", "/work/citizen-safety"]
 
 async function pastHero(page: Page) {
   await page.evaluate(() => {
@@ -97,7 +97,7 @@ test.describe("the index", () => {
     await pastHero(page)
     const index = page.locator("[data-study-index]")
     const hrefs = await index.locator("a[data-study-href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")))
-    expect(hrefs.slice(0, 5)).toEqual(WORK)
+    expect(hrefs.slice(0, WORK.length)).toEqual(WORK)
     await expect(index.locator('a[href="/work/agent-commerce"]')).toHaveAttribute("aria-current", "page")
     await expect(index.getByRole("link", { name: "All work" })).toHaveAttribute("href", "/#work")
   })
@@ -151,11 +151,11 @@ test.describe("the index on a phone", () => {
     await page.goto("/work/agent-commerce")
     await pastHero(page)
     const trigger = page.locator("[data-study-index-trigger]")
-    await expect(trigger).toHaveText("02 / 05 · Agent Pay")
+    await expect(trigger).toHaveText("02 / 04 · Agent Pay")
     await trigger.click()
     const sheet = page.getByRole("dialog", { name: "All studies" })
     await expect(sheet).toBeVisible()
-    await expect(sheet.locator("a[data-study-href]")).toHaveCount(6)
+    await expect(sheet.locator("a[data-study-href]")).toHaveCount(5)
     await page.keyboard.press("Escape")
     await expect(sheet).toBeHidden()
     await expect(trigger).toBeFocused()
@@ -169,7 +169,7 @@ test.describe("the index on a phone", () => {
     await sheet.locator('a[href="/work/white-label-rfp"]').click()
     await page.waitForURL("**/work/white-label-rfp")
     await expect(sheet).toBeHidden()
-    await expect(page.locator("[data-study-index-trigger]")).toHaveText("01 / 05 · PartnerBank")
+    await expect(page.locator("[data-study-index-trigger]")).toHaveText("01 / 04 · PartnerBank")
   })
 })
 
