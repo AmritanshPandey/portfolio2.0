@@ -54,6 +54,9 @@ export interface CellOut {
   a: number
   /** A specific glyph (see G) instead of one picked by brightness. */
   g?: number
+  /** The warm spark, 0..1, for a field given a `spark` colour: the one
+   *  thing being moved or decided. */
+  w?: number
 }
 
 export interface Motif {
@@ -94,7 +97,9 @@ export const G = {
   caret: NAMED.indexOf("^"),
   tilde: NAMED.indexOf("~"),
 } as const
+// Colour steps from the glyph colour to the accent, or across `tones`.
 const LEVELS = 6
+const TONE_LEVELS = 8
 // Opacity comes in steps, so a cell that barely changes isn't redrawn.
 const FADES = 24
 const FADE = Float32Array.from({ length: FADES + 1 }, (_, i) => 0.14 + 0.86 * Math.pow(i / FADES, 0.75))
@@ -102,7 +107,7 @@ const SCRAMBLE = Math.round(FADES * Math.pow((0.5 - 0.14) / 0.86, 1 / 0.75))
 // Rows this far off screen (CSS px) are still drawn, so scrolling meets them ready.
 const OVERSCAN = 240
 const REVEAL_MS = 1500
-const BLEND_MS = 760
+const BLEND_MS = 450
 
 type RGB = [number, number, number]
 
@@ -115,6 +120,9 @@ export function AsciiField({
   ramp = RAMP,
   fps = 30,
   energyFrom,
+  tones,
+  toneFloor = 0,
+  spark,
   className,
 }: {
   motifs: Motif[]
@@ -126,6 +134,14 @@ export function AsciiField({
   /** Frame rate while live. */
   fps?: number
   energyFrom?: string
+  /** Colour stops, low to high, chosen by a cell's `a` (instead of the
+   *  glyph colour to the accent). Drawn into the atlas once, so no cost a frame. */
+  tones?: string[]
+  /** The `a` that picks the first tone (default 0). Below 0, a motif can
+   *  reach tones darker than the one it draws most in, which sits at a = 0. */
+  toneFloor?: number
+  /** A warm colour for cells that set `w`. */
+  spark?: string
   className?: string
 }) {
   const mode = useAmbientMode("desktop")
@@ -151,6 +167,10 @@ export function AsciiField({
     const live = mode === "live" && !matchMedia("(prefers-reduced-motion: reduce)").matches
 
     const glyphs = ramp + NAMED
+    const levels = tones?.length ? TONE_LEVELS : LEVELS
+    // Rows of the atlas: the colour levels, then half and full spark.
+    const rowCount = levels + (spark ? 2 : 0)
+    const toneSpan = 1 / (1 - toneFloor)
     // A cell covers whole device pixels, so one can be redrawn alone.
     let sw = 1
     let sh = 1
@@ -194,9 +214,21 @@ export function AsciiField({
       const style = getComputedStyle(canvas)
       const base = toRGB((style.getPropertyValue("--glyph") || style.getPropertyValue("--text-muted")).trim(), [92, 90, 85])
       const hot = toRGB(style.getPropertyValue("--accent").trim(), [46, 60, 255])
+      const stops = tones?.length ? tones.map((c) => toRGB(c, base)) : [base, hot]
+      const mix = (p: RGB, q: RGB, k: number) => p.map((c, i) => Math.round(c + (q[i] - c) * k)) as RGB
+      const at = (k: number) => {
+        const x = k * (stops.length - 1)
+        const i = Math.min(stops.length - 2, Math.floor(x))
+        return mix(stops[i], stops[i + 1], x - i)
+      }
+      const rowColour: RGB[] = Array.from({ length: levels }, (_, l) => at(l / (levels - 1)))
+      if (spark) {
+        const warm = toRGB(spark, hot)
+        rowColour.push(mix(at(0.5), warm, 0.55), warm)
+      }
       const sheet = document.createElement("canvas")
       sheet.width = glyphs.length * sw
-      sheet.height = LEVELS * sh
+      sheet.height = rowCount * sh
       const a = sheet.getContext("2d")
       if (!a) return
       a.scale(dpr, dpr)
@@ -205,9 +237,8 @@ export function AsciiField({
       const ch = sh / dpr
       a.textAlign = "center"
       a.textBaseline = "middle"
-      for (let l = 0; l < LEVELS; l++) {
-        const k = l / (LEVELS - 1)
-        a.fillStyle = `rgb(${base.map((c, i) => Math.round(c + (hot[i] - c) * k)).join(" ")})`
+      for (let l = 0; l < rowCount; l++) {
+        a.fillStyle = `rgb(${rowColour[l].join(" ")})`
         for (let g = 1; g < glyphs.length; g++) if (glyphs[g] !== " ") a.fillText(glyphs[g], g * cw + cw / 2, l * ch + ch / 2)
       }
       atlas = sheet
@@ -250,6 +281,7 @@ export function AsciiField({
 
     // ── One frame ───────────────────────────────────────────────────────
     let t = 0
+    let odd = false
     let reveal = live ? 0 : 1
     let shownIndex = indexRef.current
     let blendFrom = -1
@@ -301,10 +333,17 @@ export function AsciiField({
 
       let r0 = 0
       let r1 = rows
+      // Rows off screen (the overscan) are drawn every other frame: nobody
+      // sees them, they only need to be ready when scrolled to.
+      odd = !odd
       if (live) {
         const top = scrollY - pageTop
         r0 = Math.max(0, Math.floor(((top - OVERSCAN) * dpr - oy) / sh))
         r1 = Math.min(rows, Math.ceil(((top + innerHeight + OVERSCAN) * dpr - oy) / sh))
+        if (odd && !revealing) {
+          r0 = Math.max(0, Math.floor((top * dpr - oy) / sh))
+          r1 = Math.min(rows, Math.ceil(((top + innerHeight) * dpr - oy) / sh))
+        }
       }
 
       const work = (first: number, end: number) => {
@@ -335,17 +374,21 @@ export function AsciiField({
             out.b = 0
             out.a = 0
             out.g = 0
+            out.w = 0
             motif.cell(sx, sy, at, out, state)
             let b = out.b
             let a = out.a
+            let w = out.w ?? 0
             let pick = out.g ?? 0
             if (prev) {
               from.b = 0
               from.a = 0
               from.g = 0
+              from.w = 0
               prev.cell(sx, sy, at, from, state)
               b = from.b + (b - from.b) * e
               a = from.a + (a - from.a) * e
+              w = (from.w ?? 0) + (w - (from.w ?? 0)) * e
               if (e < 0.5) pick = from.g ?? 0
             }
             if (lens) {
@@ -356,20 +399,23 @@ export function AsciiField({
             let g = 0
             let level = 0
             let fade = 0
-            if (gate < 0.04 || seed[i] < noise * 0.22) {
+            // A blend scrambles only where the two pictures differ, so a
+            // ground they share holds still.
+            if (gate < 0.04 || (seed[i] < noise * 0.22 && (from.g !== out.g || Math.abs(from.b - out.b) > 0.08))) {
               // Still resolving: a light scrambled glyph, in the accent.
               if (b >= 0.035 || seed[i] <= 0.5) {
                 g = 1 + Math.floor(((seed[i] * 97 + at * 9) % 1) * 5)
-                level = LEVELS - 2
+                level = levels - 2
                 fade = SCRAMBLE
               }
             } else if (b >= 0.035) {
               if (b > 1) b = 1
               g = pick ? named + pick : Math.max(1, Math.round(b * top))
-              level = Math.round(Math.min(1, a) * (LEVELS - 1))
+              const k = (a - toneFloor) * toneSpan
+              level = spark && w > 0.3 ? levels + (w > 0.7 ? 1 : 0) : Math.round((k < 0 ? 0 : k > 1 ? 1 : k) * (levels - 1))
               fade = Math.round(b * FADES)
             }
-            next[i] = g ? 1 + g + count * (level + LEVELS * fade) : 0
+            next[i] = g ? 1 + g + count * (level + rowCount * fade) : 0
           }
         }
       }
@@ -391,7 +437,7 @@ export function AsciiField({
           if (key === shown[i]) continue
           const v = key - 1
           const rest = Math.floor(v / count)
-          put(i, c, r, key, key ? v % count : 0, rest % LEVELS, Math.floor(rest / LEVELS))
+          put(i, c, r, key, key ? v % count : 0, rest % rowCount, Math.floor(rest / rowCount))
         }
       ctx.globalAlpha = 1
     }
@@ -581,7 +627,10 @@ export function AsciiField({
       host?.removeEventListener("focusin", hot)
       host?.removeEventListener("focusout", cold)
     }
-  }, [mode, cell, ramp, fps, energyFrom])
+    // tones is compared by its contents, so a new array of the same colours
+    // doesn't rebuild the field.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, cell, ramp, fps, energyFrom, tones?.join(), toneFloor, spark])
 
   return <canvas ref={canvasRef} aria-hidden className={clsx("block h-full w-full", className)} />
 }
