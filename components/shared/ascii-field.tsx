@@ -106,7 +106,7 @@ const SCRAMBLE = Math.round(FADES * Math.pow((0.5 - 0.14) / 0.86, 1 / 0.75))
 // Rows this far off screen (CSS px) are still drawn, so scrolling meets them ready.
 const OVERSCAN = 240
 const REVEAL_MS = 1500
-const BLEND_MS = 760
+const BLEND_MS = 450
 
 type RGB = [number, number, number]
 
