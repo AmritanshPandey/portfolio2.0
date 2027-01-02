@@ -104,6 +104,10 @@ the nav). Tokens live in `app/globals.css` under "LEDGER · TOKENS".
     the same in both themes. Two places only: the home page's Approach and the
     close (the footer, on every page). Inside it the accent and the main action
     are white, and ASCII is drawn in a paler blue (`--glyph`) so white leads.
+    Approach's ASCII field is the one place with more colour: a range of blues
+    (navy shadow, lavender, cyan, white) and one warm amber spark, only on the
+    thing being moved or decided at that moment. Pointing at a step turns the
+    field into that step's picture.
   - The **ink band** (`.ink-band`): the night tokens, for each case study's key
     decision (`CsSection variant="ink"`). On the night theme it lifts to a
     raised sheet.

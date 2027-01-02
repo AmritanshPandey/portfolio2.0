@@ -80,6 +80,16 @@ function set(out: CellOut, b: number, a: number, g = 0) {
   out.g = g
 }
 
+// Tones, as a cell's `a`, from TONE_FLOOR: navy (-0.5), lavender (0, what
+// most of the picture is drawn in), cyan (0.5), white (1).
+export const TONES = ["#1620A6", "#9AA3FF", "#5CF0FF", "#FFFFFF"]
+export const TONE_FLOOR = -0.5
+/** The warm spark: only on the thing being moved or decided. */
+export const SPARK = "#FFB23E"
+const SHADOW = -0.5
+const CYAN = 0.5
+const WHITE = 1
+
 /** An outline one glyph thick, drawn with the glyph that follows it. */
 function line(sd: Sd, u: number, v: number, out: CellOut, b: number, a: number) {
   const d = sd(u, v)
@@ -190,7 +200,7 @@ const CYCLE = 10
 
 /** The scene, and a way to move it: `place` takes a fresh layout whenever
  *  the section's DOM changes size. */
-export function approachScene(): { motif: Motif; place: (next: SceneLayout) => void } {
+export function approachScene(): { motifs: Motif[]; place: (next: SceneLayout) => void } {
   const layout: SceneLayout = { x: 0.4, y: 0.55, unit: 0.25, quiet: [], busy: [] }
   // Animated state, set once a frame.
   let tx = 0 // the tile
@@ -299,8 +309,8 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
 
   /** Hatching: ruled stripes across a filled form. */
   const hatch = (out: CellOut, s: number, g: number) => {
-    if (fract(s) < 0.34) set(out, 0.85, 0, g)
-    else set(out, 0.16, 0, G.dot)
+    if (fract(s) < 0.34) set(out, 0.85, CYAN, g)
+    else set(out, 0.16, SHADOW, G.dot)
   }
 
   /** The front phone's screen; true when the cell is the screen's. */
@@ -353,7 +363,9 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
     if (Math.abs(u - STAR_C[0]) < 0.25 && Math.abs(v - STAR_C[1]) < 0.25) {
       if (fill > 0.02 && inStar(u, v)) {
         const lit = smooth(0.25, -0.05, len(u - STAR_C[0] + 0.05, v - STAR_C[1] + 0.06))
-        return set(out, (0.45 + 0.5 * lit) * fill, 0), true
+        set(out, (0.45 + 0.5 * lit) * fill, WHITE)
+        out.w = fill
+        return true
       }
       const reach = drawn * STAR_TOTAL
       for (let i = 0; i < 16; i++) {
@@ -372,7 +384,7 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
         const ey = by - ay
         const l = len(ex, ey) || 1
         const tol = 0.5 * (Math.abs(ey / l) * CW + Math.abs(ex / l) * CH)
-        if (seg(u, v, ax, ay, bx, by) < tol) return set(out, 1, 0, stroke(ex, ey)), true
+        if (seg(u, v, ax, ay, bx, by) < tol) return set(out, 1, CYAN, stroke(ex, ey)), true
       }
     }
     for (let i = 0; u > -0.66 && u < 0.1 && v > 0.06 && v < 0.6 && i < 24; i++) {
@@ -384,7 +396,7 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
       const ey = by - ay
       const l = len(ex, ey) || 1
       const tol = 0.5 * (Math.abs(ey / l) * CW + Math.abs(ex / l) * CH)
-      if (seg(u, v, ax, ay, bx, by) < tol) return set(out, 0.55, 0, stroke(ex, ey)), true
+      if (seg(u, v, ax, ay, bx, by) < tol) return set(out, 0.55, CYAN, stroke(ex, ey)), true
     }
 
     // The tab bar: a soft pill holding four icons.
@@ -417,7 +429,11 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
       const pd = pencil(u, v)
       if (pd < Math.max(CW, CH)) {
         const k = along(u, v)
-        if (k < 0.025 && pd < CH * 0.6) return set(out, 1, 0, G.at), true
+        if (k < 0.025 && pd < CH * 0.6) {
+          set(out, 1, WHITE, G.at)
+          out.w = 1
+          return true
+        }
         if (line(pencil, u, v, out, 0.95, 0)) return true
         if (pd < 0) {
           if (k < 0.08) return set(out, 0.22, 0, G.dot), true
@@ -448,6 +464,8 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
         if (sun) set(out, 1, 1, G.ring)
         else if (hill) set(out, 1, 1, G.tilde)
       }
+      // The tile being placed is the thing being decided: warm.
+      out.w = 1
       return true
     }
     if (u < hx + 0.03 && u > hx - 1.9 && v > hy - 0.1 && v < hy + 0.76) {
@@ -462,12 +480,12 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
 
     // The phones. Inside a screen is paper, so the ground stops there.
     if (u < -0.52 || u > 0.74 || v < -0.97 || v > 0.95) return loose(u, v, out)
-    if (line(FRONT, u, v, out, 1, 0)) return true
+    if (line(FRONT, u, v, out, 1, WHITE)) return true
     if (FRONT(u, v) < 0) {
       if (!frontScreen(u, v, out)) set(out, 0, 0)
       return true
     }
-    if (line(BACK, u, v, out, 0.75, 0)) return true
+    if (line(BACK, u, v, out, 0.75, SHADOW * 0.5)) return true
     if (BACK(u, v) < 0) {
       if (!backScreen(u, v, out)) set(out, 0, 0)
       return true
@@ -478,7 +496,7 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
       const sh = Math.min(FRONT(u - 0.05, v - 0.06), BACK(u - 0.05, v - 0.06))
       if (sh < 0.03) {
         const k = smooth(0.03, -0.05, sh)
-        if (fract((u * 31 + v * 17) * 3) < 0.55) return set(out, 0.1 + 0.12 * k, 0), true
+        if (fract((u * 31 + v * 17) * 3) < 0.55) return set(out, 0.16 + 0.16 * k, SHADOW), true
       }
     }
 
@@ -542,14 +560,20 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
     if (gap < f.cy * 0.55) {
       b = 0.3 + 0.35 * busy
       g = stroke(-fy, fx)
+      // Contours run cyan, brightest under the glass. The tone holds still
+      // where the ground does, so a contour only redraws when it moves.
+      a = 0.25 + 0.35 * busy
     } else {
       // Between contours: glyphs flickering through the ramp, densest on the
       // rises of the field.
       const ci = Math.floor(x / f.cx)
       const ri = Math.floor(y / f.cy)
-      const flick = hash(ci, ri + Math.floor(t * (3 + 5 * busy) + hash(ci, ri) * 9))
+      // A little slower than before the colours came in, which pays for them.
+      const flick = hash(ci, ri + Math.floor(t * (2.2 + 4 * busy) + hash(ci, ri) * 9))
       const level = smooth(0.3, 0.8, field)
       b = flick < 0.22 + level * 0.36 + busy * 0.45 ? 0.07 + (0.2 + 0.5 * busy) * Math.max(level, busy * 0.85) * flick + 0.12 * busy : 0
+      // Low ground sinks to navy, so the field has depth.
+      a = field < 0.42 ? SHADOW : 0
       if (flick > 0.993 - busy * 0.012) {
         b = 0.7
         a = 1
@@ -559,50 +583,17 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
     set(out, b * (1 - quiet), a * (1 - quiet), g)
   }
 
-  const motif: Motif = {
-    still: 4.4,
-    frame: (t, f) => {
-      time = t
-      CW = (f.cx * f.aspect) / layout.unit
-      CH = f.cy / layout.unit
-      const k = (t % CYCLE) / CYCLE
-      bob = Math.sin(t * 0.9)
-
-      // The tile: held at the screen's edge, carried in, set down, then
-      // lifted away for the next go.
-      const carry = smooth(0.1, 0.36, k)
-      tx = -0.66 + 0.46 * carry
-      ty = -0.2 - 0.05 * carry
-      tRot = -0.22 * (1 - carry)
-      tScale = smooth(0, 0.07, k) * (1 - smooth(0.88, 0.97, k))
-      const back = smooth(0.5, 0.7, k) * (1 - smooth(0.9, 1, k))
-      hx = tx - 0.12 - 0.3 * back
-      hy = ty + 0.01 + 0.04 * back
-
-      // The star: traced along its outline, filled, then cleared.
-      drawn = smooth(0.04, 0.58, k)
-      fill = smooth(0.6, 0.7, k) * (1 - smooth(0.9, 0.98, k))
-      const reach = drawn * STAR_TOTAL
-      let i = 0
-      while (i < 15 && STAR_LEN[i + 1] < reach) i++
-      const w = (reach - STAR_LEN[i]) / (STAR_LEN[i + 1] - STAR_LEN[i] || 1)
-      const ox = STAR[i * 2] + (STAR[i * 2 + 2] - STAR[i * 2]) * w
-      const oy = STAR[i * 2 + 1] + (STAR[i * 2 + 3] - STAR[i * 2 + 1]) * w
-      // Off the page while the star is filled; back on to begin again.
-      const lift = smooth(0.58, 0.66, k) * (1 - smooth(0.96, 1, k))
-      px = ox + DX * 0.12 * lift + 0.01 * Math.sin(t * 7)
-      py = oy + DY * 0.12 * lift + 0.01 * Math.cos(t * 6)
-
-      // The drawing hand's bounds: pencil, palm and the arm off to the right.
-      const cx = px + DX * 0.54 + NX * 0.14
-      const cy = py + DY * 0.54 + NY * 0.14
-      const ex = cx + DX * 0.95 + NX * 0.15
-      const ey = cy + DY * 0.95 + NY * 0.15
-      pu0 = Math.min(px, cx) - 0.22
-      pu1 = Math.max(px + DX * 0.78, ex) + 0.2
-      pv0 = Math.min(py, cy) - 0.22
-      pv1 = Math.max(py + DY * 0.78, ey) + 0.2
-
+  // The ground and the layout, once a frame however many pictures are drawing
+  // (during a blend the field asks two).
+  let frameKey = ""
+  function groundFrame(t: number, f: FieldState) {
+    const fkey = `${t},${f.cx},${f.cy},${f.aspect},${layout.x},${layout.y},${layout.unit},${JSON.stringify(layout.quiet)},${JSON.stringify(layout.busy)}`
+    if (fkey === frameKey) return
+    frameKey = fkey
+    time = t
+    CW = (f.cx * f.aspect) / layout.unit
+    CH = f.cy / layout.unit
+    bob = Math.sin(t * 0.9)
       // The ground's grid.
       gStep = f.cx * 2
       gStepY = f.cy * 2
@@ -660,13 +651,384 @@ export function approachScene(): { motif: Motif; place: (next: SceneLayout) => v
 
       type1 = 0.25 + 0.75 * smooth(0.05, 0.3, fract(t / 6))
       type2 = smooth(0.2, 0.42, fract(t / 6))
+  }
+
+  function mainFrame(t: number) {
+      const k = (t % CYCLE) / CYCLE
+
+      // The tile: held at the screen's edge, carried in, set down, then
+      // lifted away for the next go.
+      const carry = smooth(0.1, 0.36, k)
+      tx = -0.66 + 0.46 * carry
+      ty = -0.2 - 0.05 * carry
+      tRot = -0.22 * (1 - carry)
+      tScale = smooth(0, 0.07, k) * (1 - smooth(0.88, 0.97, k))
+      const back = smooth(0.5, 0.7, k) * (1 - smooth(0.9, 1, k))
+      hx = tx - 0.12 - 0.3 * back
+      hy = ty + 0.01 + 0.04 * back
+
+      // The star: traced along its outline, filled, then cleared.
+      drawn = smooth(0.04, 0.58, k)
+      fill = smooth(0.6, 0.7, k) * (1 - smooth(0.9, 0.98, k))
+      const reach = drawn * STAR_TOTAL
+      let i = 0
+      while (i < 15 && STAR_LEN[i + 1] < reach) i++
+      const w = (reach - STAR_LEN[i]) / (STAR_LEN[i + 1] - STAR_LEN[i] || 1)
+      const ox = STAR[i * 2] + (STAR[i * 2 + 2] - STAR[i * 2]) * w
+      const oy = STAR[i * 2 + 1] + (STAR[i * 2 + 3] - STAR[i * 2 + 1]) * w
+      // Off the page while the star is filled; back on to begin again.
+      const lift = smooth(0.58, 0.66, k) * (1 - smooth(0.96, 1, k))
+      px = ox + DX * 0.12 * lift + 0.01 * Math.sin(t * 7)
+      py = oy + DY * 0.12 * lift + 0.01 * Math.cos(t * 6)
+
+      // The drawing hand's bounds: pencil, palm and the arm off to the right.
+      const cx = px + DX * 0.54 + NX * 0.14
+      const cy = py + DY * 0.54 + NY * 0.14
+      const ex = cx + DX * 0.95 + NX * 0.15
+      const ey = cy + DY * 0.95 + NY * 0.15
+      pu0 = Math.min(px, cx) - 0.22
+      pu1 = Math.max(px + DX * 0.78, ex) + 0.2
+      pv0 = Math.min(py, cy) - 0.22
+      pv1 = Math.max(py + DY * 0.78, ey) + 0.2
+
+  }
+
+  /** One picture over the shared ground: the cell is the picture's, or the ground's. */
+  const picture = (still: number, frame: ((t: number) => void) | null, draw: (u: number, v: number, out: CellOut) => boolean): Motif => ({
+    still,
+    frame: (t, f) => {
+      groundFrame(t, f)
+      frame?.(t)
     },
     cell: (x, y, t, out, f) => {
       const u = ((x - layout.x) * f.aspect) / layout.unit
       const v = (y - layout.y) / layout.unit
-      if (u > -2.8 && u < 2 && v > -1.2 && v < 2 && scene(u, v, out)) return
-      ground(x, y, t, out, f)
+      if (!(u > -2.8 && u < 2 && v > -1.2 && v < 2 && draw(u, v, out))) ground(x, y, t, out, f)
     },
+  })
+
+  const motifs = [picture(4.4, mainFrame, scene), ...stepPictures(picture)]
+  return { motifs, place: (next) => Object.assign(layout, next) }
+}
+
+/* ── A picture for each step ─────────────────────────────────────────────── */
+
+type Picture = (still: number, frame: ((t: number) => void) | null, draw: (u: number, v: number, out: CellOut) => boolean) => Motif
+
+const circle = (cx: number, cy: number, r: number): Sd => (u, v) => len(u - cx, v - cy) - r
+const box = (cx: number, cy: number, hx: number, hy: number, r = 0.05): Sd => (u, v) => rbox(u - cx, v - cy, hx, hy, r)
+const diamond = (cx: number, cy: number, h: number): Sd => (u, v) => (Math.abs(u - cx) + Math.abs(v - cy) - h) * Math.SQRT1_2
+
+/** A straight stroke one glyph thick from (ax, ay) to (bx, by). */
+function rule(u: number, v: number, out: CellOut, ax: number, ay: number, bx: number, by: number, b: number, a: number, dash = 0) {
+  const ex = bx - ax
+  const ey = by - ay
+  const l = len(ex, ey) || 1
+  const tol = 0.5 * (Math.abs(ey / l) * CW + Math.abs(ex / l) * CH)
+  if (seg(u, v, ax, ay, bx, by) >= tol) return false
+  if (dash && fract((((u - ax) * ex + (v - ay) * ey) / l) * dash) > 0.55) return false
+  set(out, b, a, stroke(ex, ey))
+  return true
+}
+
+/** Text lines in a box: rows of a glyph, as far across as `k`. */
+function rows(u: number, v: number, out: CellOut, x0: number, y0: number, w: number, n: number, g: number, a: number) {
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * 0.11
+    const span = w * (i === n - 1 ? 0.6 : 1)
+    if (Math.abs(v - y) < CH * 0.5 && u > x0 && u < x0 + span) return set(out, 0.8, a, g), true
   }
-  return { motif, place: (next) => Object.assign(layout, next) }
+  return false
+}
+
+function stepPictures(picture: Picture): Motif[] {
+  // 1 · Identify what cannot move: three fixed pins, tiles drifting round them.
+  const PINS = [[-0.62, -0.42], [0.42, -0.55], [0.12, 0.5]] as const
+  const TILE_HOME = [[-0.2, -0.1], [0.62, 0.05], [-0.72, 0.28], [0.3, -0.05], [-0.3, 0.62], [0.78, 0.58]] as const
+  const tiles = TILE_HOME.map(() => [0, 0])
+  const BOARD = box(0.05, 0, 1.08, 0.86, 0.1)
+  const PIN_SHAPES = PINS.map(([px, py]) => circle(px, py, 0.1))
+  // Each tile's outline, reading its centre from `tiles`.
+  const TILE_SHAPES: Sd[] = tiles.map((c) => (u, v) => rbox(u - c[0], v - c[1], 0.12, 0.12, 0.03))
+  const fixed = picture(
+    3,
+    (t) => {
+      TILE_HOME.forEach(([hx, hy], i) => {
+        let x = hx + 0.13 * Math.sin(t * 0.55 + i * 1.9)
+        let y = hy + 0.1 * Math.cos(t * 0.47 + i * 2.3)
+        // Tiles move round the pins, never through them.
+        for (const [px, py] of PINS) {
+          const d = len(x - px, y - py)
+          if (d < 0.3) {
+            x = px + ((x - px) / (d || 1)) * 0.3
+            y = py + ((y - py) / (d || 1)) * 0.3
+          }
+        }
+        tiles[i][0] = x
+        tiles[i][1] = y
+      })
+    },
+    (u, v, out) => {
+      if (u < -1.2 || u > 1.25 || v < -0.95 || v > 0.95) return false
+      for (let i = 0; i < PINS.length; i++) {
+        const [px, py] = PINS[i]
+        if (Math.abs(u - px) < 0.16 && Math.abs(v - py) < 0.16) {
+          if (Math.abs(u - px) < CW * 0.5 && Math.abs(v - py) < CH * 0.5) return set(out, 1, WHITE, G.plus), (out.w = 1), true
+          if (solid(PIN_SHAPES[i], u, v, out, WHITE, 0.3, 0.1)) return (out.w = 1), true
+        }
+      }
+      for (let i = 0; i < tiles.length; i++) {
+        const [tx, ty] = tiles[i]
+        if (Math.abs(u - tx) > 0.16 || Math.abs(v - ty) > 0.16) continue
+        const sd = TILE_SHAPES[i]
+        if (line(sd, u, v, out, 0.95, CYAN)) return true
+        if (sd(u, v) < 0) {
+          if (fract((u - v) * 9) < 0.34) return set(out, 0.6, 0, G.rise), true
+          return set(out, 0, 0), true
+        }
+      }
+      // The board the pins hold.
+      if (line(BOARD, u, v, out, 0.5, SHADOW)) return true
+      return false
+    },
+  )
+
+  // 2 · Map the moving parts: a flow of steps with one branch, a dot running it.
+  const NODES = [[-0.92, -0.45], [-0.18, -0.45], [0.58, -0.45], [0.58, 0.42], [-0.18, 0.42]] as const
+  const RUN = [0, 1, 2, 3] // the main path
+  const dot = [0, 0]
+  const branch = [0, 0]
+  // Steps: a start pill, three screens, and the edge case as a diamond.
+  const shapes: Sd[] = [box(NODES[0][0], NODES[0][1], 0.2, 0.09, 0.09), box(NODES[1][0], NODES[1][1], 0.24, 0.17), box(NODES[2][0], NODES[2][1], 0.24, 0.17), box(NODES[3][0], NODES[3][1], 0.24, 0.17), diamond(NODES[4][0], NODES[4][1], 0.2)]
+  const DOT: Sd = (u, v) => len(u - dot[0], v - dot[1]) - 0.065
+  const BRANCH: Sd = (u, v) => len(u - branch[0], v - branch[1]) - 0.045
+  const flow = picture(
+    2.2,
+    (t) => {
+      const k = fract(t / 6) * (RUN.length - 1)
+      const i = Math.floor(k)
+      const e = smooth(0.15, 0.85, k - i)
+      const [ax, ay] = NODES[RUN[i]]
+      const [bx, by] = NODES[RUN[i + 1]]
+      dot[0] = ax + (bx - ax) * e
+      dot[1] = ay + (by - ay) * e
+      const kb = smooth(0.1, 0.9, fract(t / 6 + 0.5))
+      branch[0] = NODES[1][0]
+      branch[1] = NODES[1][1] + (NODES[4][1] - NODES[1][1]) * kb
+    },
+    (u, v, out) => {
+      if (u < -1.25 || u > 1.05 || v < -0.8 || v > 0.78) return false
+      if (Math.abs(u - dot[0]) < 0.1 && Math.abs(v - dot[1]) < 0.1 && solid(DOT, u, v, out, WHITE, 0.5, 0.07))
+        return (out.w = 1), true
+      if (Math.abs(u - branch[0]) < 0.08 && Math.abs(v - branch[1]) < 0.08 && solid(BRANCH, u, v, out, CYAN, 0.5, 0.05))
+        return true
+      for (let i = 0; i < shapes.length; i++) {
+        const [nx, ny] = NODES[i]
+        if (Math.abs(u - nx) > 0.3 || Math.abs(v - ny) > 0.25) continue
+        if (line(shapes[i], u, v, out, 1, i === 4 ? CYAN : WHITE)) return true
+        if (shapes[i](u, v) < 0) {
+          if (i > 0 && i < 4 && rows(u, v, out, nx - 0.16, ny - 0.07, 0.32, 2, G.dash, 0)) return true
+          if (i === 4 && Math.abs(u - nx) < CW * 0.5 && Math.abs(v - ny) < CH * 0.5) return set(out, 1, CYAN, G.caret), true
+          return set(out, 0, 0), true
+        }
+      }
+      // The links between them; the branch dashed.
+      if (rule(u, v, out, -0.72, -0.45, -0.42, -0.45, 0.75, 0)) return true
+      if (rule(u, v, out, 0.06, -0.45, 0.34, -0.45, 0.75, 0)) return true
+      if (rule(u, v, out, 0.58, -0.28, 0.58, 0.25, 0.75, 0)) return true
+      if (rule(u, v, out, -0.18, -0.28, -0.18, 0.22, 0.75, CYAN, 14)) return true
+      if (rule(u, v, out, 0.02, 0.42, 0.34, 0.42, 0.75, CYAN, 14)) return true
+      return false
+    },
+  )
+
+  // 3 · Choose the smallest proof: nested frames give way to one small block.
+  let phase = 0
+  const SIZES = [0.86, 0.64, 0.46, 0.31, 0.15]
+  const FRAMES = SIZES.map((z, i) => box(0.05, 0, z * 1.25, z, i === SIZES.length - 1 ? 0.04 : 0.05 + i * 0.01))
+  const proof = picture(
+    6.5,
+    (t) => {
+      phase = fract(t / 8)
+    },
+    (u, v, out) => {
+      const cu = u - 0.05
+      if (Math.abs(cu) > 1.3 || Math.abs(v) > 0.95) return false
+      const last = SIZES.length - 1
+      const done = smooth(0.55, 0.68, phase) * (1 - smooth(0.93, 1, phase))
+      const sd = FRAMES[last]
+      if (sd(u, v) < Math.max(CW, CH)) {
+        // A tick on the block once it is chosen.
+        if (done > 0.5 && (rule(u, v, out, -0.03, 0, 0.02, 0.07, 1, WHITE) || rule(u, v, out, 0.02, 0.07, 0.13, -0.07, 1, WHITE))) return true
+        if (solid(sd, u, v, out, WHITE, 0.2 + 0.3 * done, 0.08)) return (out.w = done), true
+      }
+      for (let i = last - 1; i >= 0; i--) {
+        const gone = smooth(0.08 + (last - 1 - i) * 0.1, 0.18 + (last - 1 - i) * 0.1, phase) * (1 - smooth(0.93, 1, phase))
+        const b = 0.9 * (1 - gone) + 0.45 * gone
+        if (line(FRAMES[i], u, v, out, b, gone > 0.5 ? SHADOW : i % 2 ? CYAN : 0)) {
+          if (gone > 0.5 && fract((u + v) * 10) > 0.45) set(out, 0, 0)
+          return true
+        }
+      }
+      return false
+    },
+  )
+
+  // 4 · Prototype the risk: sketch, wireframe, then a phone; the risky control pulses.
+  let pulse = 0
+  const PHONES = [-1.05, -0.2, 0.65]
+  const P_FRAME = PHONES.map((cx) => box(cx, 0, 0.3, 0.62, 0.08))
+  const P_BTN = PHONES.map((cx) => box(cx, 0.3, 0.16, 0.06, 0.06))
+  const P_CARD = PHONES.map((cx) => box(cx, -0.3, 0.22, 0.14, 0.02))
+  const P_LIT = box(PHONES[2], -0.3, 0.22, 0.14, 0.04)
+  const WOB = (u: number, v: number) => P_FRAME[0](u + 0.015 * Math.sin(v * 23), v + 0.015 * Math.sin(u * 19))
+  // The risky control grows with the pulse.
+  const RISKY: Sd = (u, v) => rbox(u - PHONES[2], v - 0.3, 0.16 + 0.015 * pulse, 0.06 + 0.01 * pulse, 0.07)
+  const risk = picture(
+    1.4,
+    (t) => {
+      pulse = 0.5 + 0.5 * Math.sin(t * 3.2)
+    },
+    (u, v, out) => {
+      if (u < -1.4 || u > 1 || v < -0.72 || v > 0.72) return false
+      for (let p = 0; p < 3; p++) {
+        const cx = PHONES[p]
+        if (Math.abs(u - cx) > 0.34) continue
+        const frame = P_FRAME[p]
+        if (p === 0) {
+          // A sketch: a wobbly, broken outline and scribbled lines.
+          if (line(WOB, u, v, out, 0.7, 0)) {
+            if (fract((u * 3 + v) * 6) > 0.8) set(out, 0, 0)
+            return true
+          }
+          if (frame(u, v) < 0) {
+            if (rows(u, v, out, cx - 0.2, -0.38, 0.4, 4, G.tilde, 0)) return true
+            if (line(P_BTN[0], u, v, out, 0.6, 0)) return true
+            return set(out, 0, 0), true
+          }
+        } else if (p === 1) {
+          // A wireframe: boxes where things will go.
+          if (line(frame, u, v, out, 0.9, CYAN)) return true
+          if (frame(u, v) < 0) {
+            if (line(P_CARD[1], u, v, out, 0.75, CYAN)) return true
+            if (P_CARD[1](u, v) < 0) return rule(u, v, out, cx - 0.2, -0.43, cx + 0.2, -0.17, 0.5, 0) || (set(out, 0, 0), true)
+            if (rows(u, v, out, cx - 0.22, -0.05, 0.44, 2, G.equals, 0)) return true
+            if (line(P_BTN[1], u, v, out, 0.8, CYAN)) return true
+            return set(out, 0, 0), true
+          }
+        } else {
+          // The real thing: lit, with the risky control warm and pulsing.
+          if (line(frame, u, v, out, 1, WHITE)) return true
+          if (frame(u, v) < 0) {
+            if (solid(RISKY, u, v, out, WHITE, 0.4 + 0.3 * pulse, 0.06)) return (out.w = 0.55 + 0.45 * pulse), true
+            if (solid(P_LIT, u, v, out, CYAN, 0.15, 0.06)) return true
+            if (rows(u, v, out, cx - 0.22, -0.05, 0.44, 2, G.dash, WHITE)) return true
+            return set(out, 0, 0), true
+          }
+        }
+      }
+      // Arrows between them.
+      for (let j = 0; j < 2; j++) {
+        const x = j ? 0.14 : -0.71
+        if (rule(u, v, out, x, 0, x + 0.1, 0, 0.7, CYAN)) return true
+        if (Math.abs(u - x - 0.12) < CW * 0.5 && Math.abs(v) < CH * 0.5) return set(out, 0.9, CYAN, G.caret), true
+      }
+      return false
+    },
+  )
+
+  // 5 · Make alignment concrete: two bubbles meet in one shared card.
+  let meet = 0
+  let lx = 0
+  let rx = 0
+  const by = -0.38
+  const CARD = box(-0.12, 0.42, 0.46, 0.26, 0.06)
+  const L_BUBBLE: Sd = (u, v) => rbox(u - lx, v - by, 0.34, 0.18, 0.12)
+  const R_BUBBLE: Sd = (u, v) => rbox(u - rx, v - by, 0.34, 0.18, 0.12)
+  const agree = picture(
+    5,
+    (t) => {
+      meet = smooth(0.1, 0.55, fract(t / 7)) * (1 - smooth(0.88, 1, fract(t / 7)))
+      lx = -0.95 + 0.32 * meet
+      rx = 0.7 - 0.32 * meet
+    },
+    (u, v, out) => {
+      if (u < -1.45 || u > 1.15 || v < -0.85 || v > 0.9) return false
+      const card = CARD
+      // The card the two agree on: its edge warms as they meet.
+      if (line(card, u, v, out, 0.4 + 0.6 * meet, WHITE)) return (out.w = meet), true
+      if (card(u, v) < 0) {
+        const k = meet
+        if (rows(u, v, out, -0.5, 0.3, 0.76 * k, 3, G.equals, WHITE)) return true
+        return set(out, 0, 0), true
+      }
+      for (let side = 0; side < 2; side++) {
+        const cx = side ? rx : lx
+        const g = side ? G.dash : G.tilde
+        const tail = side ? -1 : 1
+        if (Math.abs(u - cx) > 0.42 || Math.abs(v - by) > 0.3) continue
+        const bubble = side ? R_BUBBLE : L_BUBBLE
+        if (line(bubble, u, v, out, 0.95, CYAN)) return true
+        if (bubble(u, v) < 0) {
+          if (rows(u, v, out, cx - 0.22, by - 0.06, 0.44, 2, g, 0)) return true
+          return set(out, 0, 0), true
+        }
+        if (rule(u, v, out, cx + 0.12 * tail, by + 0.18, cx + 0.2 * tail, by + 0.27, 0.9, CYAN)) return true
+      }
+      // Each bubble's line into the card, once they're close.
+      if (meet > 0.3) {
+        if (rule(u, v, out, lx + 0.1, by + 0.2, -0.37, 0.15, 0.6, 0, 12)) return true
+        if (rule(u, v, out, rx - 0.1, by + 0.2, 0.13, 0.15, 0.6, 0, 12)) return true
+      }
+      return false
+    },
+  )
+
+  // 6 · Systematise what works: one master tile stamps a grid of copies.
+  let made = 0
+  let fresh = -1
+  const COPY = (i: number) => [-0.5 + (i % 4) * 0.35, -0.52 + Math.floor(i / 4) * 0.36] as const
+  const STAMPS = Array.from({ length: 13 }, (_, i) => (i === 12 ? box(-1.0, -0.52, 0.14, 0.14, 0.04) : box(COPY(i)[0], COPY(i)[1], 0.14, 0.14, 0.04)))
+  const stamp = (u: number, v: number, out: CellOut, cx: number, cy: number, a: number, sd: Sd) => {
+    if (line(sd, u, v, out, 0.95, a)) return true
+    if (sd(u, v) < 0) {
+      if (len(u - cx + 0.05, v - cy + 0.05) < 0.03) return set(out, 1, WHITE, G.ring), true
+      if (Math.abs(v - (cy + 0.05 - 0.025 * Math.sin((u - cx) * 30))) < CH * 0.5 && Math.abs(u - cx) < 0.1) return set(out, 1, a, G.tilde), true
+      return set(out, 0, 0), true
+    }
+    return false
+  }
+  const system = picture(
+    5.5,
+    (t) => {
+      const k = fract(t / 9)
+      made = Math.floor(smooth(0.05, 0.8, k) * 12.999) * (1 - (k > 0.94 ? 1 : 0))
+      fresh = made - 1
+    },
+    (u, v, out) => {
+      if (u < -1.25 || u > 0.8 || v < -0.8 || v > 0.75) return false
+      if (Math.abs(u + 1.0) < 0.2 && Math.abs(v + 0.52) < 0.2) {
+        if (stamp(u, v, out, -1.0, -0.52, WHITE, STAMPS[12])) {
+          out.w = 1
+          return true
+        }
+      }
+      for (let i = 0; i < made; i++) {
+        const cx = -0.5 + (i % 4) * 0.35
+        const cy = -0.52 + Math.floor(i / 4) * 0.36
+        if (Math.abs(u - cx) < 0.17 && Math.abs(v - cy) < 0.17 && stamp(u, v, out, cx, cy, i === fresh ? WHITE : CYAN, STAMPS[i])) {
+          if (i === fresh) out.w = Math.max(out.w ?? 0, 0.5)
+          return true
+        }
+      }
+      // A faint line from the master to the copy being made.
+      if (fresh >= 0) {
+        const [cx, cy] = COPY(fresh)
+        if (rule(u, v, out, -0.84, -0.52, cx - 0.16, cy, 0.5, SHADOW, 10)) return true
+      }
+      return false
+    },
+  )
+
+  return [fixed, flow, proof, risk, agree, system]
 }
