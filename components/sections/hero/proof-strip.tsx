@@ -19,8 +19,8 @@ export function ProofStrip() {
       <div className="ledger">
         <ul className="ledger-grid gap-y-10">
           {items.map((p) => (
-            <li key={p.slug} className="col-span-6 lg:col-span-3">
-              {/* No prefetch while merely on screen (phones would fetch four
+            <li key={p.slug} className="col-span-12 md:col-span-4">
+              {/* No prefetch while merely on screen (phones would fetch three
                   studies on load); a hover still prefetches. */}
               <Link href={p.href} prefetch={false} className="proof-cell group block border-t border-border pt-4 md:pt-5">
                 <span className="proof-figure block">{p.figure}</span>

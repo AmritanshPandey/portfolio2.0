@@ -4,7 +4,7 @@ import { devices, expect, test, type Locator, type Page } from "@playwright/test
 // every link answers a hover, nothing runs off a phone, and controls are
 // big enough to tap.
 
-const STUDY = "/work/email-builder"
+const STUDY = "/work/citizen-safety"
 
 const colour = (l: Locator) => l.evaluate((el) => getComputedStyle(el).color)
 
@@ -58,7 +58,7 @@ test.describe("on a phone", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"]
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 
-  test("nothing on the email builder study runs off the screen", async ({ page }) => {
+  test("nothing on a study runs off the screen", async ({ page }) => {
     await page.goto(STUDY)
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 600) {

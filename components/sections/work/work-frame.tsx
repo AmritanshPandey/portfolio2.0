@@ -1,7 +1,7 @@
 import Image from "next/image"
 import clsx from "clsx"
 import { STUDY_PICTURES } from "@/components/study/study-pictures"
-import { workItems } from "@/lib/data"
+import { findWorkItem } from "@/lib/data/work"
 
 /**
  * A study's picture, the same on the home deck, in its hero and in the next
@@ -14,8 +14,7 @@ import { workItems } from "@/lib/data"
  * study opens with; only a study with neither holds a placeholder.
  */
 export function WorkFrame({ slug }: { slug: string }) {
-  const index = workItems.findIndex((w) => w.href === `/work/${slug}`)
-  const item = workItems[index]
+  const item = findWorkItem(slug)
   if (!item) return null
   const ref = String(item.order).padStart(2, "0")
   const media = item.media

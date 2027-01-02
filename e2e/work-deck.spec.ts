@@ -25,7 +25,7 @@ test.describe("on a desktop pointer", () => {
 
   test("every study is a card, pinned, a little lower than the last", async ({ page }) => {
     await page.goto("/")
-    await expect(cards(page)).toHaveCount(5)
+    await expect(cards(page)).toHaveCount(4)
     const tops = await cards(page).evaluateAll((els) =>
       els.map((el) => [getComputedStyle(el).position, parseFloat(getComputedStyle(el).top)] as const),
     )
@@ -80,7 +80,7 @@ test("with reduced motion the deck still stacks, but nothing eases back", async 
 test("on a phone the cards are a plain column", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  await expect(cards(page)).toHaveCount(5)
+  await expect(cards(page)).toHaveCount(4)
   const positions = await cards(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).position))
   expect(new Set(positions)).toEqual(new Set(["static"]))
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
