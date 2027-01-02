@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import clsx from "clsx"
 import { useAmbientMode } from "@/hooks/use-ambient-still"
+import { slicesPerPass } from "@/lib/frame-pace"
 
 /**
  * An ASCII field: a grid of Martian Mono glyphs drawn on a canvas, whose
@@ -168,6 +169,8 @@ export function AsciiField({
     let seed = new Float32Array(0)
     /** What each cell shows now (glyph, accent level and fade), 0 for paper. */
     let shown = new Int32Array(0)
+    /** The picture being worked out, in the same form as `shown`. */
+    let next = new Int32Array(0)
     let wipe = false
     const state: FieldState = { aspect: 1, px: 0.5, py: 0.5, pull: 0, energy: 0, cx: 0.01, cy: 0.01, paper: true, live }
     const aim = { px: 0.5, py: 0.5, pull: 0, energy: 0 }
@@ -228,6 +231,8 @@ export function AsciiField({
       oy = Math.floor((canvas.height - rows * sh) / 2)
       pageTop = box.top + scrollY
       shown = new Int32Array(cols * rows)
+      next = new Int32Array(cols * rows)
+      pass = null
       state.aspect = width / height
       state.cx = 1 / Math.max(1, cols)
       state.cy = 1 / Math.max(1, rows)
@@ -262,7 +267,14 @@ export function AsciiField({
       shown[i] = key
     }
 
-    const draw = (now: number) => {
+    // A picture is worked out a band of rows at a time, over as many screen
+    // frames as it lasts (see tick), and put on the canvas in one go once
+    // whole. Done in one frame it held up everything else in that frame, the
+    // cursor most visibly. Everything a pass reads is fixed when it begins.
+    let pass: { row: number; r0: number; r1: number; rows: (from: number, to: number) => void } | null = null
+
+    const begin = (now: number) => {
+      pass = null
       if (!atlas || !cols) return
       const list = motifsRef.current
       const motif = list[shownIndex] ?? list[0]
@@ -280,13 +292,10 @@ export function AsciiField({
       motif.frame?.(t, state)
       prev?.frame?.(t, state)
 
-      if (wipe) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height)
-        shown.fill(0)
-        wipe = false
-      }
       const count = glyphs.length
       const { aspect, px, py, pull } = state
+      const at = t
+      const revealed = reveal
       const top = ramp.length - 1
       const named = ramp.length
 
@@ -298,78 +307,119 @@ export function AsciiField({
         r1 = Math.min(rows, Math.ceil(((top + innerHeight + OVERSCAN) * dpr - oy) / sh))
       }
 
-      for (let r = r0; r < r1; r++) {
-        const y = (r + 0.5) / rows
-        for (let c = 0; c < cols; c++) {
-          const i = r * cols + c
-          const x = (c + 0.5) / cols
-          const gate = reveal - sweep[i]
-          if (gate < 0) {
-            if (shown[i]) put(i, c, r, 0, 0, 0, 0)
-            continue
-          }
-
-          // The pointer's lens: pull samples toward it, so the picture under
-          // it swells, and warm what it touches.
-          let lens = 0
-          let sx = x
-          let sy = y
-          if (pull > 0.001) {
-            const dx = (x - px) * aspect
-            const dy = y - py
-            lens = pull * Math.exp(-(dx * dx + dy * dy) / 0.022)
-            sx = x - (x - px) * lens * 0.32
-            sy = y - (y - py) * lens * 0.32
-          }
-
-          out.b = 0
-          out.a = 0
-          out.g = 0
-          motif.cell(sx, sy, t, out, state)
-          let b = out.b
-          let a = out.a
-          let pick = out.g ?? 0
-          if (prev) {
-            from.b = 0
-            from.a = 0
-            from.g = 0
-            prev.cell(sx, sy, t, from, state)
-            b = from.b + (b - from.b) * e
-            a = from.a + (a - from.a) * e
-            if (e < 0.5) pick = from.g ?? 0
-          }
-          if (lens) {
-            b += lens * 0.34 * (0.35 + b)
-            a = Math.max(a, lens * 0.9)
-          }
-
-          let g = 0
-          let level = 0
-          let fade = 0
-          if (gate < 0.04 || seed[i] < noise * 0.22) {
-            // Still resolving: a light scrambled glyph, in the accent.
-            if (b >= 0.035 || seed[i] <= 0.5) {
-              g = 1 + Math.floor(((seed[i] * 97 + t * 9) % 1) * 5)
-              level = LEVELS - 2
-              fade = SCRAMBLE
+      const work = (first: number, end: number) => {
+        for (let r = first; r < end; r++) {
+          const y = (r + 0.5) / rows
+          for (let c = 0; c < cols; c++) {
+            const i = r * cols + c
+            const x = (c + 0.5) / cols
+            const gate = revealed - sweep[i]
+            if (gate < 0) {
+              next[i] = 0
+              continue
             }
-          } else if (b >= 0.035) {
-            if (b > 1) b = 1
-            g = pick ? named + pick : Math.max(1, Math.round(b * top))
-            level = Math.round(Math.min(1, a) * (LEVELS - 1))
-            fade = Math.round(b * FADES)
+
+            // The pointer's lens: pull samples toward it, so the picture under
+            // it swells, and warm what it touches.
+            let lens = 0
+            let sx = x
+            let sy = y
+            if (pull > 0.001) {
+              const dx = (x - px) * aspect
+              const dy = y - py
+              lens = pull * Math.exp(-(dx * dx + dy * dy) / 0.022)
+              sx = x - (x - px) * lens * 0.32
+              sy = y - (y - py) * lens * 0.32
+            }
+
+            out.b = 0
+            out.a = 0
+            out.g = 0
+            motif.cell(sx, sy, at, out, state)
+            let b = out.b
+            let a = out.a
+            let pick = out.g ?? 0
+            if (prev) {
+              from.b = 0
+              from.a = 0
+              from.g = 0
+              prev.cell(sx, sy, at, from, state)
+              b = from.b + (b - from.b) * e
+              a = from.a + (a - from.a) * e
+              if (e < 0.5) pick = from.g ?? 0
+            }
+            if (lens) {
+              b += lens * 0.34 * (0.35 + b)
+              a = Math.max(a, lens * 0.9)
+            }
+
+            let g = 0
+            let level = 0
+            let fade = 0
+            if (gate < 0.04 || seed[i] < noise * 0.22) {
+              // Still resolving: a light scrambled glyph, in the accent.
+              if (b >= 0.035 || seed[i] <= 0.5) {
+                g = 1 + Math.floor(((seed[i] * 97 + at * 9) % 1) * 5)
+                level = LEVELS - 2
+                fade = SCRAMBLE
+              }
+            } else if (b >= 0.035) {
+              if (b > 1) b = 1
+              g = pick ? named + pick : Math.max(1, Math.round(b * top))
+              level = Math.round(Math.min(1, a) * (LEVELS - 1))
+              fade = Math.round(b * FADES)
+            }
+            next[i] = g ? 1 + g + count * (level + LEVELS * fade) : 0
           }
-          const key = g ? 1 + g + count * (level + LEVELS * fade) : 0
-          if (key !== shown[i]) put(i, c, r, key, g, level, fade)
         }
       }
+      pass = { row: r0, r0, r1, rows: work }
+    }
+
+    /** Put a finished picture on the canvas: only the cells that changed. */
+    const commit = (r0: number, r1: number) => {
+      if (wipe) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        shown.fill(0)
+        wipe = false
+      }
+      const count = glyphs.length
+      for (let r = r0; r < r1; r++)
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c
+          const key = next[i]
+          if (key === shown[i]) continue
+          const v = key - 1
+          const rest = Math.floor(v / count)
+          put(i, c, r, key, key ? v % count : 0, rest % LEVELS, Math.floor(rest / LEVELS))
+        }
       ctx.globalAlpha = 1
+    }
+
+    /** Work out up to `count` more rows; the last band shows the picture. */
+    const advance = (count: number) => {
+      if (!pass) return
+      const end = Math.min(pass.r1, pass.row + count)
+      pass.rows(pass.row, end)
+      pass.row = end
+      if (end < pass.r1) return
+      const { r0, r1 } = pass
+      pass = null
+      commit(r0, r1)
+    }
+
+    const draw = (now: number) => {
+      begin(now)
+      advance(rows)
     }
 
     // ── Loop ────────────────────────────────────────────────────────────
     let raf = 0
     let last = 0
     let drawn = 0
+    let ticked = 0
+    let frameMs = 1000 / 60
+    let band = 1
     let onScreen = false
     let revealing = false
 
@@ -388,6 +438,10 @@ export function AsciiField({
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
+      // The screen's own pace, eased so one late frame doesn't change it.
+      frameMs += (Math.min(now - ticked, 50) - frameMs) * 0.1
+      ticked = now
+      if (pass) return advance(band)
       const dt = Math.min(0.1, (now - last) / 1000)
       if (now - drawn < 1000 / fps - 2) return
       last = now
@@ -402,11 +456,17 @@ export function AsciiField({
         reveal = Math.min(1.1, reveal + (dt * 1000) / REVEAL_MS)
         if (reveal >= 1.1) revealing = false
       }
-      draw(now)
+      begin(now)
+      if (!pass) return
+      const { r0, r1 } = pass as { r0: number; r1: number }
+      band = Math.max(1, Math.ceil((r1 - r0) / slicesPerPass(fps, frameMs)))
+      advance(band)
     }
     const run = (on: boolean) => {
       if (on && !raf) {
         last = drawn = performance.now() - 1000
+        ticked = performance.now()
+        pass = null
         raf = requestAnimationFrame(tick)
       } else if (!on && raf) {
         cancelAnimationFrame(raf)

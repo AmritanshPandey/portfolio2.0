@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useCallback } from "react"
+import { follow } from "@/lib/frame-pace"
 
 const RING_SIZE = 30
 const DOT_SIZE  = 6
@@ -30,6 +31,7 @@ const RING_SCALE: Record<CursorState, number> = {
   image:   0,
 }
 
+// Share of the remaining distance covered per 60Hz frame (see follow()).
 const LERP     = 0.20
 const SCALE_LR = 0.16
 const LERP_IMG = 0.30
@@ -173,13 +175,19 @@ export function FancyCursor() {
     }
     const onEnter = () => revealIfNeeded()
 
-    const tick = () => {
-      rx.current  += (mx.current - rx.current)  * LERP
-      ry.current  += (my.current - ry.current)  * LERP
-      irx.current += (mx.current - irx.current) * LERP_IMG
-      iry.current += (my.current - iry.current) * LERP_IMG
+    // When the last frame ran; 0 after a rest, so the pause isn't counted.
+    let last = 0
+    const tick = (now: number) => {
+      const dt = last ? now - last : 0
+      last = now
+      const ringShare = follow(LERP, dt)
+      const imgShare = follow(LERP_IMG, dt)
+      rx.current  += (mx.current - rx.current)  * ringShare
+      ry.current  += (my.current - ry.current)  * ringShare
+      irx.current += (mx.current - irx.current) * imgShare
+      iry.current += (my.current - iry.current) * imgShare
 
-      currentScale.current += (targetScale.current - currentScale.current) * SCALE_LR
+      currentScale.current += (targetScale.current - currentScale.current) * follow(SCALE_LR, dt)
 
       const pill   = pillRef.current
       const imgPos = imgPosRef.current
@@ -209,6 +217,7 @@ export function FancyCursor() {
         rafRef.current = requestAnimationFrame(tick)
       } else {
         rafRef.current = 0
+        last = 0
       }
     }
 
@@ -222,6 +231,7 @@ export function FancyCursor() {
       if (!rafRef.current) return
       cancelAnimationFrame(rafRef.current)
       rafRef.current = 0
+      last = 0
     }
 
     const onVisibilityChange = () => {
